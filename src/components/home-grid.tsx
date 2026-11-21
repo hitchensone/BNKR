@@ -13,7 +13,7 @@ export function HomeGrid({ modules, firstName }: { modules: SystemModule[]; firs
       {/* Celular: grade compacta de 2 colunas */}
       <div className="grid grid-cols-2 gap-3 sm:hidden">
         {modules.map((m) => (
-          <Link key={m.id} href={m.href} className="widget flex flex-col gap-3 p-3 transition active:scale-[0.98]">
+          <Link key={m.id} href={m.href} data-tint={m.tint} className="module-card widget flex flex-col gap-3 p-3 transition active:scale-[0.98]">
             <Tile tint={m.tint} size="md">{m.icon}</Tile>
             <div className="min-w-0">
               <h2 className="text-sm font-bold tracking-tight">{m.name}</h2>
@@ -26,7 +26,7 @@ export function HomeGrid({ modules, firstName }: { modules: SystemModule[]; firs
       <div className="hidden gap-x-5 gap-y-6 sm:grid sm:grid-cols-2 lg:grid-cols-3">
         {modules.map((m) => (
           <WidgetGroup key={m.id}>
-            <div className="widget flex items-center gap-3.5 p-3">
+            <div data-tint={m.tint} className="module-card widget flex items-center gap-3.5 p-3">
               <Tile tint={m.tint} size="lg">{m.icon}</Tile>
               <div className="min-w-0 flex-1">
                 <h2 className="font-bold tracking-tight">{m.name}</h2>

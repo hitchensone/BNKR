@@ -6,6 +6,7 @@ export const THEMES = [
   { id: "glass", name: "Just Glass", description: "Vidro transparente e limpo" },
   { id: "glass-ish", name: "Glass Ish", description: "Vidro fosco, mais leitura" },
   { id: "liquid", name: "Liquid Glass", description: "Vidro com refração, estilo Apple" },
+  { id: "studio", name: "Studio", description: "Claro, painel único com menu lateral" },
 ] as const;
 
 export type ThemeId = (typeof THEMES)[number]["id"];

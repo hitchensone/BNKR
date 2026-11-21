@@ -18,7 +18,7 @@ export default async function ChatLayout({ children }: LayoutProps<"/bunker-chat
   const others = [...new Map(staff.filter((s) => s.user_id !== session.userId).map((s) => [s.user_id, s])).values()];
 
   return (
-    <div className="flex h-[calc(100dvh-6.75rem)] min-h-[28rem] gap-4 sm:h-[calc(100dvh-7.25rem)] md:h-[calc(100dvh-2.5rem)]">
+    <div className="flex h-[calc(100dvh-6.75rem)] min-h-[28rem] gap-4 sm:h-[calc(100dvh-7.25rem)] md:h-[var(--chat-h,calc(100dvh-2.5rem))]">
       <ChatList chats={chats} today={today} isStaff={session.isStaff} actions={
           session.isStaff ? (
             <>

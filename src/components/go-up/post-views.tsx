@@ -100,7 +100,7 @@ export function BreakdownList({ rows }: { rows: PostStats["byNetwork"] }) {
               {r.engagement != null && <span className="text-muted"> · {r.engagement.toLocaleString("pt-BR")}%</span>}</span>
           </div>
           <div className="mt-1 h-2 rounded-full bg-tile">
-            <div className="h-2 rounded-full" style={{ width: `${(r.reach / max) * 100}%`, background: "#3b5bf6" }} />
+            <div className="h-2 rounded-full" style={{ width: `${(r.reach / max) * 100}%`, background: "var(--primary)" }} />
           </div>
         </li>
       ))}

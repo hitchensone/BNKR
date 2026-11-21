@@ -12,6 +12,7 @@ const PREVIEW: Record<ThemeId, { bg: string; card: string; line: string; extra?:
   glass: { bg: "var(--wall, #fae04b)", card: "rgb(255 255 255 / 0.28)", line: "#232a4d", extra: "inset 0 0 0 1px rgb(255 255 255 / 0.8)" },
   "glass-ish": { bg: "var(--wall, #fae04b)", card: "rgb(255 255 255 / 0.6)", line: "#232a4d", extra: "inset 0 0 0 1px rgb(255 255 255 / 0.5)" },
   liquid: { bg: "var(--wall, #fae04b)", card: "rgb(255 255 255 / 0.16)", line: "#232a4d", extra: "inset 2px 2px 2px rgb(255 255 255 / 0.9), inset -1px -1px 1px rgb(255 255 255 / 0.5)" },
+  studio: { bg: "#e4e6eb", card: "#ffffff", line: "#1d1f3a", extra: "0 1px 2px rgb(29 31 58 / 0.08)" },
 };
 
 export function ThemePicker({ saved }: { saved: ThemeId }) {
@@ -31,7 +32,7 @@ export function ThemePicker({ saved }: { saved: ThemeId }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {THEMES.map((t) => {
           const p = PREVIEW[t.id];
           const on = current === t.id;
@@ -48,7 +49,7 @@ export function ThemePicker({ saved }: { saved: ThemeId }) {
                 aria-hidden
                 className="relative block h-20 overflow-hidden rounded-[0.9rem]"
                 style={{
-                  background: t.id === "padrao" || t.id === "dark" ? p.bg
+                  background: t.id === "padrao" || t.id === "dark" || t.id === "studio" ? p.bg
                     : `radial-gradient(60% 70% at 20% 25%, #fff 0%, transparent 60%), radial-gradient(50% 60% at 85% 20%, color-mix(in oklab, ${p.bg}, black 18%) 0%, transparent 65%), ${p.bg}`,
                 }}
               >
@@ -57,7 +58,7 @@ export function ThemePicker({ saved }: { saved: ThemeId }) {
                   <span className="absolute left-2 top-4.5 h-1 w-5 rounded-full opacity-40" style={{ background: p.line }} />
                 </span>
                 <span className="absolute bottom-2.5 right-2.5 h-7 w-[45%] rounded-lg" style={{ background: p.card, boxShadow: p.extra, backdropFilter: "blur(6px)" }}>
-                  <span className="absolute right-2 top-2 h-3 w-6 rounded-md bg-[#3b5bf6]" />
+                  <span className="absolute right-2 top-2 h-3 w-6 rounded-md" style={{ background: t.id === "studio" ? "#5b2ff0" : "#3b5bf6" }} />
                 </span>
               </span>
               <span className="px-1">

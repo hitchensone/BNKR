@@ -15,6 +15,10 @@ const tint: Record<SystemModule["tint"], string> = {
   orange: "bg-tint-orange",
 };
 
+/** "GO GRAND" → "GO Grand", "BUNKER CHAT" → "Bunker Chat" (siglas curtas ficam). */
+const labelOf = (name: string) =>
+  name.split(" ").map((w) => (w.length <= 2 ? w : w[0] + w.slice(1).toLowerCase())).join(" ");
+
 type DockModule = Pick<SystemModule, "id" | "name" | "href" | "icon" | "tint">;
 
 function Logo({ className }: { className?: string }) {
@@ -26,7 +30,7 @@ function Logo({ className }: { className?: string }) {
 }
 
 /** Dock lateral (desktop) e barra inferior (celular) com os módulos. */
-export function Dock({ modules }: { modules: DockModule[] }) {
+export function Dock({ modules, user }: { modules: DockModule[]; user?: { name: string; role: string } }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -40,9 +44,10 @@ export function Dock({ modules }: { modules: DockModule[] }) {
           title={m.name}
           aria-label={m.name}
           aria-current={active ? "page" : undefined}
-          className={cx("tile text-lg transition hover:-translate-y-0.5", size, active && "ring-2 ring-primary ring-offset-2 ring-offset-surface", tint[m.tint])}
+          className={cx("dock-item tile text-lg transition hover:-translate-y-0.5", size, active && "is-active ring-2 ring-primary ring-offset-2 ring-offset-surface", tint[m.tint])}
         >
           <Icon3D e={m.icon} />
+          <span className="dock-label">{labelOf(m.name)}</span>
         </Link>
       );
     });
@@ -50,17 +55,27 @@ export function Dock({ modules }: { modules: DockModule[] }) {
   return (
     <>
       {/* Desktop: coluna à esquerda, logo ligado aos módulos por uma ponte */}
-      <aside className="sticky top-5 hidden h-fit md:block">
-        <div className="widget-group">
-          <div className="widget rounded-[1.5rem] p-2.5">
+      <aside className="dock-side sticky top-5 hidden h-fit md:block">
+        <div className="dock-group widget-group">
+          <div className="dock-head widget rounded-[1.5rem] p-2.5">
             <Logo className="size-11" />
+            {user && (
+              <div className="dock-profile">
+                <span className="dock-avatar" aria-hidden>{user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("")}</span>
+                <span className="min-w-0">
+                  <span className="block font-bold leading-tight">{user.name}</span>
+                  <span className="block text-xs text-muted">{user.role}</span>
+                </span>
+              </div>
+            )}
           </div>
           <div className="bridge" style={{ ["--bridge-size" as string]: "1rem", ["--bridge-r" as string]: "6px" }} aria-hidden />
-          <nav className="widget flex flex-col items-center gap-2.5 rounded-[1.5rem] p-2.5" aria-label="Módulos">
+          <nav className="dock-nav widget flex flex-col items-center gap-2.5 rounded-[1.5rem] p-2.5" aria-label="Módulos">
+            <p className="dock-caption">Menu</p>
             {items("size-11")}
-            <div className="my-0.5 h-px w-6 bg-border" />
-            <form action="/auth/sair" method="post">
-              <button title="Sair" aria-label="Sair" className="tile size-11 text-base text-muted hover:text-accent">⏻</button>
+            <div className="dock-divider my-0.5 h-px w-6 bg-border" />
+            <form action="/auth/sair" method="post" className="dock-exit">
+              <button title="Sair" aria-label="Sair" className="dock-item tile size-11 text-base text-muted hover:text-accent">⏻<span className="dock-label">Sair</span></button>
             </form>
           </nav>
         </div>

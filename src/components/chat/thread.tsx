@@ -187,7 +187,7 @@ export function ChatThread({
                         onClick={() => failed && void send(m.body, m.id)}
                         className={cx(
                           "whitespace-pre-wrap rounded-[1.25rem] px-3.5 py-2 text-left text-[15px] leading-snug [overflow-wrap:anywhere] disabled:cursor-text",
-                          mine ? "bg-gradient-to-b from-[#5574ff] to-[#2e4ff0] text-white" : bot ? "bg-tint-purple" : "bg-tile",
+                          mine ? "bg-gradient-to-b from-[var(--primary-from)] to-[var(--primary-to)] text-white" : bot ? "bg-tint-purple" : "bg-tile",
                           mine && m.first && "rounded-tr-md",
                           !mine && m.first && "rounded-tl-md",
                           failed && "opacity-60 ring-2 ring-accent",

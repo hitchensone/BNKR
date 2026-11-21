@@ -8,7 +8,7 @@ Sistema modular da GO Bunker! Mídia e Tecnologia. Cada módulo é uma área do 
 | **GO UP** | Work OS: demandas, fluxo configurável, modelos, equipe, postagens e estatísticas | Pronto |
 | **GO GRAND** | Financeiro: lançamentos, recorrentes, indicadores e comparativos | Pronto |
 | **GO THERE** | Portal do cliente: etapas, mural, pedidos de arquivo, entregas e acessos | Pronto |
-| **AJUSTES** | Tema (Padrão, Dark, Just Glass, Glass Ish, Liquid Glass) e conta | Pronto |
+| **AJUSTES** | Tema (Padrão, Dark, Just Glass, Glass Ish, Liquid Glass, Studio) e conta | Pronto |
 | **BUNKER CHAT** | Chat em tempo real (equipe, conversas diretas, cliente por projeto) e Assistente Bunker | Pronto |
 
 ## Stack

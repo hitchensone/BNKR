@@ -31,7 +31,7 @@ const STAGE: Record<Stage["status"], { icon: string; label: string; tile: string
 export function ProgressBar({ value }: { value: number }) {
   return (
     <div className="h-2.5 w-full rounded-full bg-tile" role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-      <div className="h-2.5 rounded-full bg-gradient-to-r from-[#5574ff] to-[#2e4ff0]" style={{ width: `${value}%` }} />
+      <div className="h-2.5 rounded-full bg-gradient-to-r from-[var(--primary-from)] to-[var(--primary-to)]" style={{ width: `${value}%` }} />
     </div>
   );
 }

@@ -24,7 +24,7 @@ export function KnowledgeForm({ item }: { item?: Knowledge }) {
           <option value="todos">Todos (inclui clientes)</option>
         </select>
         <label className="flex items-center gap-2 text-sm font-medium">
-          <input type="checkbox" name="active" defaultChecked={item?.active ?? true} className="size-4 accent-[#3b5bf6]" /> Ativo
+          <input type="checkbox" name="active" defaultChecked={item?.active ?? true} className="size-4 accent-[var(--primary)]" /> Ativo
         </label>
         <button disabled={pending} className="btn btn-primary ml-auto h-10 px-5 text-sm">{pending ? "Salvando..." : item ? "Salvar" : "Adicionar"}</button>
       </div>

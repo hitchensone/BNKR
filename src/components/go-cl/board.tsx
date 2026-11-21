@@ -61,7 +61,7 @@ export function LeadBoard({
       {newLeadForm}
 
       {/* As colunas dividem a largura toda (alinham com os blocos de cima); rolam só se faltar espaço */}
-      <div className="-mx-3 -mb-6 grid auto-cols-[minmax(13rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 pb-10">
+      <div className="-mx-3 -mb-6 grid auto-cols-[minmax(10.5rem,1fr)] grid-flow-col gap-4 overflow-x-auto px-3 pb-10">
         {OPEN_STAGES.map((stage) => {
           const items = leads.filter((l) => l.stage === stage.id);
           return (
@@ -86,21 +86,19 @@ export function LeadBoard({
                         <div className="min-w-0 flex-1">
                           <Link href={`/go-cl/${lead.id}`} className="block truncate text-sm font-semibold hover:text-primary">{lead.company_name}</Link>
                           <p className="truncate text-xs text-muted">
+                            {lead.estimated_value != null && <b className="font-semibold text-ok">{compactBRL.format(lead.estimated_value)} · </b>}
                             {[lead.contact_name, lead.segment, lead.city].filter(Boolean).join(" · ") || "Sem detalhes"}
                           </p>
                         </div>
                       </div>
-                      <div className="mt-2 flex items-center gap-1.5">
-                        {lead.estimated_value != null && (
-                          <span className="pill shrink-0 bg-tint-green px-2 text-ok">{compactBRL.format(lead.estimated_value)}</span>
-                        )}
-                        <form action={moveAction} className="flex min-w-0 flex-1 items-center justify-end gap-1">
+                      <div className="mt-2">
+                        <form action={moveAction} className="flex min-w-0 items-center gap-1">
                           <input type="hidden" name="id" value={lead.id} />
                           <select
                             name="stage"
                             defaultValue={lead.stage}
                             aria-label={`Etapa de ${lead.company_name}`}
-                            className="h-7 min-w-0 max-w-[7rem] flex-1 rounded-lg bg-tile px-1.5 text-[11px] font-semibold text-foreground outline-none"
+                            className="h-7 min-w-0 flex-1 rounded-lg bg-tile px-1.5 text-[11px] font-semibold text-foreground outline-none"
                           >
                             {LEAD_STAGES.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}
                           </select>
