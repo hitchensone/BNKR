@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SystemModule } from "@/lib/modules";
 import { Icon3D } from "./icon3d";
+import { signOut } from "@/app/entrar/actions";
 import { cx } from "./ui";
 
 const tint: Record<SystemModule["tint"], string> = {
@@ -74,9 +75,9 @@ export function Dock({ modules, user }: { modules: DockModule[]; user?: { name: 
             <p className="dock-caption">Menu</p>
             {items("size-11")}
             <div className="dock-divider my-0.5 h-px w-6 bg-border" />
-            <form action="/auth/sair" method="post" className="dock-exit">
-              <button title="Sair" aria-label="Sair" className="dock-item tile size-11 text-base text-muted hover:text-accent">⏻<span className="dock-label">Sair</span></button>
-            </form>
+            <div className="dock-exit">
+              <button type="button" onClick={() => void signOut()} title="Sair" aria-label="Sair" className="dock-item tile size-11 text-base text-muted hover:text-accent">⏻<span className="dock-label">Sair</span></button>
+            </div>
           </nav>
         </div>
       </aside>

@@ -1,23 +1,9 @@
-import { createServerClient } from "@supabase/ssr";
-import { cookies } from "next/headers";
-import { supabaseKey, supabaseUrl } from "./env";
+import { createClient as createBrowserClient } from "./client";
 
-/** Cliente para Server Components, Server Actions e Route Handlers. Respeita o RLS do usuário logado. */
+/**
+ * Mantido para a camada de dados (src/lib/data): no app estático tudo roda no
+ * navegador, então é o mesmo cliente de lá. O RLS continua decidindo o acesso.
+ */
 export async function createClient() {
-  const cookieStore = await cookies();
-
-  return createServerClient(supabaseUrl, supabaseKey, {
-    cookies: {
-      getAll() {
-        return cookieStore.getAll();
-      },
-      setAll(cookiesToSet) {
-        try {
-          cookiesToSet.forEach(({ name, value, options }) => cookieStore.set(name, value, options));
-        } catch {
-          // Chamado de um Server Component: a sessão é renovada pelo proxy.
-        }
-      },
-    },
-  });
+  return createBrowserClient();
 }

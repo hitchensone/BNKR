@@ -1,11 +1,20 @@
+"use client";
+
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 import { Bridge, Tile, WidgetGroup } from "@/components/ui";
 import { SignInForm } from "./form";
 
-// Lê searchParams a cada acesso.
-export const instant = false;
+export default function SignInPage() {
+  return (
+    <Suspense>
+      <SignIn />
+    </Suspense>
+  );
+}
 
-export default async function SignInPage({ searchParams }: PageProps<"/entrar">) {
-  const { voltar } = await searchParams;
+function SignIn() {
+  const voltar = useSearchParams().get("voltar");
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
       <WidgetGroup className="w-full max-w-sm">
@@ -20,7 +29,7 @@ export default async function SignInPage({ searchParams }: PageProps<"/entrar">)
         </div>
         <Bridge align="start" offset="3.5rem" />
         <div className="widget p-5">
-          <SignInForm back={typeof voltar === "string" ? voltar : undefined} />
+          <SignInForm back={voltar ?? undefined} />
         </div>
         <Bridge align="end" offset="3.5rem" />
         <div className="widget flex items-center gap-3 p-3 pl-4">

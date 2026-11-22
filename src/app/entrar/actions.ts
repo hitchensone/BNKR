@@ -1,10 +1,9 @@
-"use server";
-
-import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient } from "@/lib/supabase/client";
+import { redirect } from "@/lib/client-page";
+import { resetSession } from "@/lib/data/session";
 
 export async function signIn(_: string | null, formData: FormData) {
-  const supabase = await createClient();
+  const supabase = createClient();
   const { error } = await supabase.auth.signInWithPassword({
     email: String(formData.get("email")),
     password: String(formData.get("password")),
@@ -13,7 +12,15 @@ export async function signIn(_: string | null, formData: FormData) {
 
   // Primeiro acesso do sistema: o primeiro usuário vira owner.
   await supabase.rpc("claim_ownership");
+  resetSession();
 
   const back = String(formData.get("voltar") || "/");
-  redirect(back.startsWith("/") ? back : "/");
+  redirect(back.startsWith("/") && !back.startsWith("//") ? back : "/");
+  return null;
+}
+
+export async function signOut() {
+  await createClient().auth.signOut();
+  resetSession();
+  window.location.assign("/entrar/");
 }
