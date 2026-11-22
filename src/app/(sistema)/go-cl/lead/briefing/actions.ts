@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireStaff } from "@/lib/data/session";
 import { getBriefingByLead, saveBriefing } from "@/lib/data/contracts";
@@ -80,7 +78,7 @@ export async function saveBriefingAction(_: BriefingState, formData: FormData): 
   const existing = await getBriefingByLead(d.lead_id);
   await saveBriefing({ ...d, id: existing?.id, goals, campaigns, deliverables });
 
-  revalidatePath(`/go-cl/${d.lead_id}`);
-  revalidatePath(`/go-cl/${d.lead_id}/briefing`);
+  revalidatePath(`/go-cl/lead/?id=${d.lead_id}`);
+  revalidatePath(`/go-cl/lead/briefing/?id=${d.lead_id}`);
   return { ok: d.status === "validado" ? "Briefing validado." : "Rascunho salvo." };
 }

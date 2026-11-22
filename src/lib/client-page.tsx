@@ -3,6 +3,7 @@
 // Peças do app estático: carregar dados na tela, navegar e recarregar
 // depois de salvar (no lugar do que o servidor fazia antes).
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { LoadingScreen } from "@/components/loading-screen";
@@ -67,7 +68,7 @@ function Message({ icon, title, text }: { icon: string; title: string; text: str
       <span className="text-4xl" aria-hidden>{icon}</span>
       <h1 className="text-lg font-bold">{title}</h1>
       <p className="text-sm text-muted">{text}</p>
-      <a href="/" className="btn btn-soft mt-2 h-10 px-5 text-sm">Voltar ao início</a>
+      <Link href="/" className="btn btn-soft mt-2 h-10 px-5 text-sm">Voltar ao início</Link>
     </Widget>
   );
 }
@@ -76,7 +77,7 @@ function Message({ icon, title, text }: { icon: string; title: string; text: str
  * Carrega os dados da tela no navegador e mostra o resultado.
  * Recarrega sozinho quando algo é salvo (revalidatePath) ou quando `deps` mudam.
  */
-export function Loader({ load, deps }: { load: () => Promise<ReactNode>; deps: unknown[] }) {
+export function Loader({ load, deps, fallback }: { load: () => Promise<ReactNode>; deps: unknown[]; fallback?: ReactNode }) {
   const [state, setState] = useState<{ node?: ReactNode; error?: unknown; done: boolean }>({ done: false });
   const [tick, setTick] = useState(0);
   const key = JSON.stringify(deps);
@@ -109,6 +110,6 @@ export function Loader({ load, deps }: { load: () => Promise<ReactNode>; deps: u
     console.error(state.error);
     return <Message icon="⚠️" title="Não foi possível carregar" text="Confira a internet e tente de novo em instantes." />;
   }
-  if (!state.done && state.node === undefined) return <LoadingScreen />;
+  if (!state.done && state.node === undefined) return <>{fallback ?? <LoadingScreen />}</>;
   return <>{state.node}</>;
 }

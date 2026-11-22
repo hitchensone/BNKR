@@ -1,7 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireAdmin, requireStaff } from "@/lib/data/session";
 import {
@@ -20,11 +17,11 @@ const priority = z.enum(["baixa", "normal", "alta", "urgente"]);
 const TINTS = ["red", "yellow", "green", "blue", "purple", "orange"] as const;
 
 function refresh(projectId: string, taskId?: string) {
-  revalidatePath(`/go-up/${projectId}`);
+  revalidatePath(`/go-up/projeto/?id=${projectId}`);
   revalidatePath("/go-up");
   revalidatePath("/go-up/minhas");
-  revalidatePath(`/go-there/${projectId}`);
-  if (taskId) revalidatePath(`/go-up/demanda/${taskId}`);
+  revalidatePath(`/go-there/projeto/?id=${projectId}`);
+  if (taskId) revalidatePath(`/go-up/demanda/?id=${taskId}`);
 }
 
 // ---------------------------------------------------------------------
@@ -93,7 +90,7 @@ export async function removeTask(formData: FormData) {
   if (!task) return;
   await deleteTask(task.id);
   refresh(task.project_id, task.parent_id ?? undefined);
-  if (!task.parent_id) redirect(`/go-up/${task.project_id}`);
+  if (!task.parent_id) redirect(`/go-up/projeto/?id=${task.project_id}`);
 }
 
 export async function newComment(_: UpState, formData: FormData): Promise<UpState> {
@@ -101,7 +98,7 @@ export async function newComment(_: UpState, formData: FormData): Promise<UpStat
   const parsed = z.object({ task_id: uuid, body: z.string().trim().min(1, "Escreva o comentário.") }).safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { error: parsed.error.issues[0].message };
   await addComment(parsed.data.task_id, parsed.data.body);
-  revalidatePath(`/go-up/demanda/${parsed.data.task_id}`);
+  revalidatePath(`/go-up/demanda/?id=${parsed.data.task_id}`);
   return { ok: "Comentário enviado." };
 }
 

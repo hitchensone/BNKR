@@ -1,7 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireSession, requireStaff } from "@/lib/data/session";
 import { createPost, deletePost, getPost, reviewPost, updatePost } from "@/lib/data/posts";
@@ -20,8 +17,8 @@ const when = (date: string, time: string) => (date ? new Date(`${date}T${time ||
 
 function refresh(projectId?: string, postId?: string) {
   revalidatePath("/go-up/posts", "layout");
-  if (projectId) revalidatePath(`/go-there/${projectId}`);
-  if (postId) revalidatePath(`/go-up/posts/${postId}`);
+  if (projectId) revalidatePath(`/go-there/projeto/?id=${projectId}`);
+  if (postId) revalidatePath(`/go-up/posts/ver/?id=${postId}`);
 }
 
 const PostSchema = z.object({

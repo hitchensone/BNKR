@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { callFunction } from "@/lib/supabase/functions";
 import type { Priority, StaffMember, Task, TaskColumn, TaskComment, Template } from "@/lib/go-up/types";
 
 // Camada de dados do GO UP (demandas, fluxo, modelos e equipe).
@@ -206,35 +206,15 @@ export async function deleteTemplateItem(id: string) {
 }
 
 // ---------------------------------------------------------------------
-// Equipe (precisa da SUPABASE_SECRET_KEY)
+// Equipe (roda na Edge Function "acessos", que tem a chave de serviço)
 // ---------------------------------------------------------------------
 export async function createStaffMember(email: string, fullName: string, role: "team" | "admin") {
-  const admin = createAdminClient();
-  if (!admin) throw new Error("Falta configurar a SUPABASE_SECRET_KEY no servidor.");
-  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  const s = Array.from(bytes, (b) => chars[b % chars.length]).join("");
-  const password = `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
-
-  const { data, error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name: fullName } });
-  if (error) throw new Error(error.message.includes("already") ? "Já existe um login com esse e-mail." : error.message);
-  const { error: roleError } = await admin.from("user_roles").insert({ user_id: data.user.id, role });
-  if (roleError) {
-    await admin.auth.admin.deleteUser(data.user.id);
-    throw roleError;
-  }
+  const { password } = await callFunction<{ password: string }>("acessos", { acao: "criar_equipe", email, nome: fullName, papel: role });
   return password;
 }
 
-/** Remove alguém da equipe. Nunca remove o owner nem a própria conta. */
-export async function removeStaffMember(userId: string, currentUserId: string) {
-  if (userId === currentUserId) throw new Error("Você não pode remover a própria conta.");
-  const admin = createAdminClient();
-  if (!admin) throw new Error("Falta configurar a SUPABASE_SECRET_KEY no servidor.");
-  const { data: roles } = await admin.from("user_roles").select("role").eq("user_id", userId);
-  const list = (roles ?? []).map((r) => r.role);
-  if (list.includes("owner")) throw new Error("O dono do sistema não pode ser removido.");
-  if (!list.some((r) => r === "team" || r === "admin")) throw new Error("Esta pessoa não é da equipe.");
-  const { error } = await admin.auth.admin.deleteUser(userId);
-  if (error) throw error;
+/** Remove alguém da equipe. Nunca remove o owner nem a própria conta (conferido na função). */
+export async function removeStaffMember(userId: string, _currentUserId: string) {
+  void _currentUserId;
+  await callFunction("acessos", { acao: "remover_equipe", user_id: userId });
 }

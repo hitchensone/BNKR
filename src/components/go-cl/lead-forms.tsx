@@ -2,7 +2,7 @@
 
 import { useActionState, useEffect, useRef } from "react";
 import type { Lead } from "@/lib/types";
-import type { FormState } from "@/app/(sistema)/go-cl/[id]/actions";
+import type { FormState } from "@/app/(sistema)/go-cl/lead/actions";
 import { CHANNEL, toLocalInput } from "./labels";
 import { Icon3D } from "@/components/icon3d";
 

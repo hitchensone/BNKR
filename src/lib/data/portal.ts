@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { callFunction } from "@/lib/supabase/functions";
 import type {
   ClientTask, ClientUser, FileRequest, PortalFile, PortalProject, ProjectStatus, ProjectUpdate, Stage, StageStatus,
 } from "@/lib/go-there/types";
@@ -159,9 +159,9 @@ export async function deleteFile(id: string) {
 }
 
 // ---------------------------------------------------------------------
-// Acesso do cliente (precisa da SUPABASE_SECRET_KEY no servidor)
+// Acesso do cliente (Edge Function "acessos")
 // ---------------------------------------------------------------------
-export const canCreateAccess = () => Boolean(process.env.SUPABASE_SECRET_KEY);
+export const canCreateAccess = () => true;
 
 export async function listClientUsers(clientId: string) {
   const supabase = await createClient();
@@ -174,45 +174,13 @@ export async function listClientUsers(clientId: string) {
   return ids.map((id) => ({ user_id: id, name: names.get(id) ?? null }));
 }
 
-/** Cria o login do cliente com senha temporária. Retorna a senha para repassar. */
+/** Cria o login do cliente com senha temporária (Edge Function "acessos"). Retorna a senha para repassar. */
 export async function createClientAccess(clientId: string, email: string, fullName: string) {
-  const admin = createAdminClient();
-  if (!admin) throw new Error("Falta configurar a SUPABASE_SECRET_KEY no servidor.");
-
-  const password = temporaryPassword();
-  const { data, error } = await admin.auth.admin.createUser({
-    email,
-    password,
-    email_confirm: true,
-    user_metadata: { full_name: fullName },
-  });
-  if (error) {
-    throw new Error(error.message.includes("already") ? "Já existe um login com esse e-mail." : error.message);
-  }
-  const { error: roleError } = await admin.from("user_roles").insert({ user_id: data.user.id, role: "client", client_id: clientId });
-  if (roleError) {
-    await admin.auth.admin.deleteUser(data.user.id);
-    throw roleError;
-  }
+  const { password } = await callFunction<{ password: string }>("acessos", { acao: "criar_cliente", email, nome: fullName, client_id: clientId });
   return password;
 }
 
 /** Remove o acesso do cliente (apaga o login). */
 export async function removeClientAccess(clientId: string, userId: string) {
-  const admin = createAdminClient();
-  if (!admin) throw new Error("Falta configurar a SUPABASE_SECRET_KEY no servidor.");
-  // Só remove se o login for mesmo deste cliente (e nunca alguém da equipe).
-  const { data: roles } = await admin.from("user_roles").select("role, client_id").eq("user_id", userId);
-  const onlyThisClient = (roles ?? []).length > 0 && (roles ?? []).every((r) => r.role === "client" && r.client_id === clientId);
-  if (!onlyThisClient) throw new Error("Este login não pertence só a este cliente.");
-  const { error } = await admin.auth.admin.deleteUser(userId);
-  if (error) throw error;
-}
-
-function temporaryPassword() {
-  // Sem caracteres ambíguos (0/O, 1/l/I) para ditar ou copiar sem erro.
-  const chars = "abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  const s = Array.from(bytes, (b) => chars[b % chars.length]).join("");
-  return `${s.slice(0, 4)}-${s.slice(4, 8)}-${s.slice(8, 12)}`;
+  await callFunction("acessos", { acao: "remover_cliente", user_id: userId, client_id: clientId });
 }

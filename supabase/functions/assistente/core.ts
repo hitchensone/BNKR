@@ -1,14 +1,11 @@
-import "server-only";
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import type { ChatMessage } from "./helpers";
-import { ASSISTANT_NAME, mentionsAssistant, systemPrompt, toModelMessages, type AssistantContext } from "./prompt";
+// Cópia de src/lib/chat/assistant.ts adaptada para Edge Function (Deno).
+import type { Supabase } from "../_shared/clients.ts";
+import { ASSISTANT_NAME, mentionsAssistant, systemPrompt, toModelMessages, type AssistantContext, type ChatMessage } from "./prompt.ts";
 
 // Assistente Bunker: monta o contexto com o que quem pergunta pode ver
 // (nas conversas de projeto, só o que o CLIENTE pode ver, porque ele lê a
 // resposta), chama o modelo e grava a resposta na conversa.
 
-type Supabase = Awaited<ReturnType<typeof createClient>>;
 type Channel = { id: string; kind: string; project_id: string | null; is_assistant: boolean };
 
 const MAX_PER_HOUR = 30;
@@ -86,21 +83,21 @@ async function teamFacts(supabase: Supabase, userId: string, today: string) {
 type ModelMessage = { role: "user" | "assistant"; content: string };
 
 /**
- * Provedor do modelo, escolhido pela chave cadastrada no Netlify:
+ * Provedor do modelo, escolhido pela chave cadastrada nos Secrets das Edge Functions:
  *   GROQ_API_KEY      → Groq (plano grátis, sem cartão)        ← padrão
  *   GEMINI_API_KEY    → Google Gemini (plano grátis)
  *   ANTHROPIC_API_KEY → Claude (pago)
  * Groq e Gemini usam o formato compatível com OpenAI.
  */
 function provider() {
-  if (process.env.GROQ_API_KEY) {
-    return { kind: "openai" as const, url: "https://api.groq.com/openai/v1/chat/completions", key: process.env.GROQ_API_KEY, model: "openai/gpt-oss-120b" };
+  if (Deno.env.get("GROQ_API_KEY")) {
+    return { kind: "openai" as const, url: "https://api.groq.com/openai/v1/chat/completions", key: Deno.env.get("GROQ_API_KEY")!, model: "openai/gpt-oss-120b" };
   }
-  if (process.env.GEMINI_API_KEY) {
-    return { kind: "openai" as const, url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: process.env.GEMINI_API_KEY, model: "gemini-3.5-flash-lite" };
+  if (Deno.env.get("GEMINI_API_KEY")) {
+    return { kind: "openai" as const, url: "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", key: Deno.env.get("GEMINI_API_KEY")!, model: "gemini-3.5-flash-lite" };
   }
-  if (process.env.ANTHROPIC_API_KEY) {
-    return { kind: "anthropic" as const, url: "https://api.anthropic.com/v1/messages", key: process.env.ANTHROPIC_API_KEY, model: "claude-haiku-5-5" };
+  if (Deno.env.get("ANTHROPIC_API_KEY")) {
+    return { kind: "anthropic" as const, url: "https://api.anthropic.com/v1/messages", key: Deno.env.get("ANTHROPIC_API_KEY")!, model: "claude-haiku-5-5" };
   }
   return null;
 }
@@ -109,7 +106,7 @@ export const assistantEnabled = () => provider() !== null;
 
 async function callModel(system: string, messages: ModelMessage[]) {
   const p = provider()!;
-  const model = process.env.ASSISTENTE_MODELO || p.model;
+  const model = Deno.env.get("ASSISTENTE_MODELO") || p.model;
   const init = { method: "POST", signal: AbortSignal.timeout(9000) };
 
   let text: string;
@@ -148,12 +145,13 @@ export type AssistantResult = { message?: ChatMessage; error?: string } | null;
 
 /** Responde à mensagem `messageId`, se ela chamou o assistente. */
 export async function answer(
+  supabase: Supabase,
+  admin: Supabase,
   session: { userId: string; name: string; isStaff: boolean },
   channelId: string,
   messageId: string,
   today: string,
 ): Promise<AssistantResult> {
-  const supabase = await createClient();
   const [{ data: channel }, { data: msg }] = await Promise.all([
     supabase.from("chat_channels").select("id, kind, project_id, is_assistant").eq("id", channelId).maybeSingle(),
     supabase.from("chat_messages").select("body").eq("id", messageId).eq("channel_id", channelId).eq("author_id", session.userId).maybeSingle(),
@@ -163,9 +161,8 @@ export async function answer(
   if (!ch.is_assistant && !mentionsAssistant(msg.body as string)) return null;
   if (ch.kind === "direto" && !ch.is_assistant) return { error: "O assistente não participa de conversas diretas. Use a conversa 🤖 Assistente." };
 
-  const admin = createAdminClient();
-  if (!assistantEnabled() || !admin) {
-    return { error: session.isStaff ? "O assistente ainda não foi ligado: falta a chave GROQ_API_KEY no Netlify (grátis)." : "O assistente está indisponível agora. A equipe vai responder por aqui." };
+  if (!assistantEnabled()) {
+    return { error: session.isStaff ? "O assistente ainda não foi ligado: falta a chave GROQ_API_KEY em Supabase › Edge Functions › Secrets (grátis)." : "O assistente está indisponível agora. A equipe vai responder por aqui." };
   }
 
   // Limite por pessoa: perguntas na última hora

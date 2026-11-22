@@ -2,11 +2,25 @@ import { createClient } from "@/lib/supabase/server";
 import type { Briefing, Contract, ContractStatus, ContractTemplate } from "@/lib/types";
 import { renderContract, type AgencyInfo } from "@/lib/go-cl/render";
 
-export const agencyInfo: AgencyInfo = {
-  documento: process.env.AGENCIA_DOCUMENTO,
-  endereco: process.env.AGENCIA_ENDERECO,
-  cidadeForo: process.env.AGENCIA_CIDADE_FORO,
-};
+export type AgencySettings = { nome: string; documento: string | null; endereco: string | null; cidade_foro: string | null };
+
+/** Dados da agência (Ajustes › Dados da agência). */
+export async function getAgencySettings(): Promise<AgencySettings> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("agency_settings").select("nome, documento, endereco, cidade_foro").maybeSingle();
+  return (data as AgencySettings | null) ?? { nome: "GO Bunker! Mídia e Tecnologia", documento: null, endereco: null, cidade_foro: null };
+}
+
+export async function saveAgencySettings(input: Omit<AgencySettings, "nome"> & { nome: string }) {
+  const supabase = await createClient();
+  const { error } = await supabase.from("agency_settings").update(input).eq("id", true);
+  if (error) throw new Error("Não foi possível salvar os dados da agência.");
+}
+
+async function agencyInfo(): Promise<AgencyInfo> {
+  const a = await getAgencySettings();
+  return { documento: a.documento ?? undefined, endereco: a.endereco ?? undefined, cidadeForo: a.cidade_foro ?? undefined };
+}
 
 export async function getBriefingByLead(leadId: string) {
   const supabase = await createClient();
@@ -71,7 +85,7 @@ export async function previewContract(contract: Contract) {
     ? await supabase.from("contract_templates").select("*").eq("id", contract.template_id).single()
     : { data: await getDefaultContractTemplate() };
   if (!template) throw new Error("Nenhum modelo de contrato encontrado.");
-  return renderContract((template as ContractTemplate).body, contract, agencyInfo);
+  return renderContract((template as ContractTemplate).body, contract, await agencyInfo());
 }
 
 /**

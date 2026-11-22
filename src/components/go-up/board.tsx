@@ -86,7 +86,7 @@ export function TaskBoard({
                     onDragEnd={() => { setDragging(null); setOver(null); }}
                     className={cx("widget cursor-grab rounded-[1.5rem] p-3 shadow-[0_10px_24px_-14px_rgb(59_91_246/0.35)] active:cursor-grabbing", dragging === t.id && "opacity-50")}
                   >
-                    <Link href={`/go-up/demanda/${t.id}`} className={cx("block font-semibold leading-snug hover:text-primary", t.completed_at && "text-muted line-through decoration-1")}>
+                    <Link href={`/go-up/demanda/?id=${t.id}`} className={cx("block font-semibold leading-snug hover:text-primary", t.completed_at && "text-muted line-through decoration-1")}>
                       {t.title}
                     </Link>
                     {t.stage_id && stageNames.get(t.stage_id) && (

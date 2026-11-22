@@ -2,7 +2,7 @@
 
 import { useActionState, useState } from "react";
 import type { Briefing, BriefingCampaign, BriefingDeliverable, BriefingGoal } from "@/lib/types";
-import type { BriefingState } from "@/app/(sistema)/go-cl/[id]/briefing/actions";
+import type { BriefingState } from "@/app/(sistema)/go-cl/lead/briefing/actions";
 import { scopeFromBriefing } from "@/lib/go-cl/render";
 import { Bridge, Tile, WidgetGroup, type Tint } from "../ui";
 

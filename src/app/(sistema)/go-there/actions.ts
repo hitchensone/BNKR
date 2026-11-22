@@ -1,7 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireAdmin, requireSession, requireStaff } from "@/lib/data/session";
 import {
@@ -14,7 +11,7 @@ export type PortalState = { ok?: string; error?: string; password?: string } | n
 const uuid = z.uuid();
 const text = z.string().trim().transform((v) => v || null);
 const optDate = z.string().transform((v) => v || null);
-const path = (projectId: string) => revalidatePath(`/go-there/${projectId}`);
+const path = (projectId: string) => revalidatePath(`/go-there/projeto/?id=${projectId}`);
 
 // ---------------------------------------------------------------------
 // Equipe
@@ -27,7 +24,7 @@ export async function newProject(_: PortalState, formData: FormData): Promise<Po
   if (!parsed.success) return { error: parsed.error.issues[0].message === "Invalid UUID" ? "Escolha o cliente." : parsed.error.issues[0].message };
   const id = await createProject(parsed.data);
   revalidatePath("/go-there");
-  redirect(`/go-there/${id}`);
+  redirect(`/go-there/projeto/?id=${id}`);
 }
 
 export async function changeProject(formData: FormData) {

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Briefing, ContactChannel, Contract, Lead, LeadInteraction } from "@/lib/types";
-import type { FormState } from "@/app/(sistema)/go-cl/[id]/actions";
+import type { FormState } from "@/app/(sistema)/go-cl/lead/actions";
 import { LEAD_STAGES, stageLabel } from "@/lib/go-cl/stages";
 import { formatBRL } from "@/lib/go-cl/render";
 import { Bridge, Tile, Widget, WidgetGroup } from "../ui";
@@ -106,7 +106,7 @@ export function LeadDetail({
               : "Diretrizes, propósitos, campanhas e resultados prováveis."}
           </p>
         </div>
-        <Link href={`/go-cl/${lead.id}/briefing`} className="btn btn-primary h-10 px-5 text-sm">
+        <Link href={`/go-cl/lead/briefing/?id=${lead.id}`} className="btn btn-primary h-10 px-5 text-sm">
           {briefing ? "Abrir briefing" : "Começar briefing"}
         </Link>
       </Widget>
@@ -122,14 +122,14 @@ export function LeadDetail({
             </p>
           </div>
           {briefing && !contracts.some((c) => c.status !== "cancelado") && (
-            <Link href={`/go-cl/${lead.id}/contrato`} className="btn btn-primary h-10 px-5 text-sm">Gerar contrato</Link>
+            <Link href={`/go-cl/lead/contrato/?id=${lead.id}`} className="btn btn-primary h-10 px-5 text-sm">Gerar contrato</Link>
           )}
         </div>
         {contracts.length > 0 && (
           <ul className="flex flex-col">
             {contracts.map((c) => (
               <li key={c.id}>
-                <Link href={`/go-cl/contratos/${c.id}`} className="flex flex-wrap items-center gap-3 rounded-[1.25rem] p-2 pl-[4.25rem] transition hover:bg-tile/60">
+                <Link href={`/go-cl/contratos/ver/?id=${c.id}`} className="flex flex-wrap items-center gap-3 rounded-[1.25rem] p-2 pl-[4.25rem] transition hover:bg-tile/60">
                   <span className="min-w-0 flex-1 truncate text-sm font-semibold">{c.number} · {c.title}</span>
                   <ContractStatusPill status={c.status} />
                 </Link>

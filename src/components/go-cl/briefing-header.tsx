@@ -12,7 +12,7 @@ export function BriefingStatus({ briefing }: { briefing: Briefing | null }) {
 export function BriefingHeader({ lead, briefing }: { lead: Lead; briefing: Briefing | null }) {
   return (
     <WidgetGroup row className="w-full">
-      <Link href={`/go-cl/${lead.id}`} aria-label="Voltar ao lead" className="widget grid place-items-center p-3">
+      <Link href={`/go-cl/lead/?id=${lead.id}`} aria-label="Voltar ao lead" className="widget grid place-items-center p-3">
         <span className="tile size-12 text-lg">←</span>
       </Link>
       <div className="bridge" aria-hidden style={{ ["--bridge-size" as string]: "2rem" }} />

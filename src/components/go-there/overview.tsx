@@ -26,7 +26,7 @@ export function ProjectsOverview({
     const st = PROJECT_STATUS[p.status];
     return (
       <li key={p.id}>
-        <Link href={`/go-there/${p.id}`} className="widget flex h-full flex-col gap-3 p-4 transition hover:-translate-y-0.5">
+        <Link href={`/go-there/projeto/?id=${p.id}`} className="widget flex h-full flex-col gap-3 p-4 transition hover:-translate-y-0.5">
           <div className="flex items-start gap-3">
             <Tile tint="purple" size="md">🛰️</Tile>
             <div className="min-w-0 flex-1">

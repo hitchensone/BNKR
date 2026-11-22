@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireStaff } from "@/lib/data/session";
 import { logInteraction, updateLead } from "@/lib/data/leads";
@@ -46,7 +44,7 @@ export async function saveLeadInfo(_: FormState, formData: FormData): Promise<Fo
 
   const { id, ...data } = parsed.data;
   await updateLead(id, data);
-  revalidatePath(`/go-cl/${id}`);
+  revalidatePath(`/go-cl/lead/?id=${id}`);
   revalidatePath("/go-cl");
   return { ok: "Dados salvos." };
 }
@@ -64,7 +62,7 @@ export async function addInteraction(_: FormState, formData: FormData): Promise<
   if (!parsed.success) return { error: parsed.error.issues[0].message };
 
   await logInteraction({ ...parsed.data, template_id: null });
-  revalidatePath(`/go-cl/${parsed.data.lead_id}`);
+  revalidatePath(`/go-cl/lead/?id=${parsed.data.lead_id}`);
   return { ok: "Contato registrado." };
 }
 
@@ -79,5 +77,5 @@ export async function recordTemplateUse(leadId: string, templateId: string, chan
     direction: "saida",
     summary: `Mensagem enviada: ${templateName}`,
   });
-  revalidatePath(`/go-cl/${leadId}`);
+  revalidatePath(`/go-cl/lead/?id=${leadId}`);
 }

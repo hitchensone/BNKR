@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
 import { initialsOf, type ChatKind, type ChatMessage, type ChatSummary } from "@/lib/chat/helpers";
 import type { StaffMember } from "@/lib/go-up/types";
@@ -14,7 +13,7 @@ type ChatRow = {
 type ProjectRow = { id: string; name: string; status: string; client: { name: string; trade_name: string | null } | null };
 
 /** Conversas de quem está logado, já com título, ícone e não lidas. */
-export const listChats = cache(async (isStaff: boolean): Promise<ChatSummary[]> => {
+export async function listChats(isStaff: boolean): Promise<ChatSummary[]> {
   const supabase = await createClient();
   const [{ data: rows, error }, { data: projects }, staff, { data: bots }] = await Promise.all([
     supabase.rpc("my_chats"),
@@ -53,7 +52,7 @@ export const listChats = cache(async (isStaff: boolean): Promise<ChatSummary[]> 
       icon: "🛰️",
     }];
   });
-});
+}
 
 export async function getChannel(id: string) {
   const supabase = await createClient();

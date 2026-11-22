@@ -1,7 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireStaff } from "@/lib/data/session";
 import { createContract, getContract, setContractStatus, updateContract } from "@/lib/data/contracts";
@@ -77,8 +74,8 @@ export async function saveContractAction(_: ContractFormState, formData: FormDat
   }
 
   revalidatePath("/go-cl/contratos");
-  if (lead_id) revalidatePath(`/go-cl/${lead_id}`);
-  redirect(`/go-cl/contratos/${contractId}`);
+  if (lead_id) revalidatePath(`/go-cl/lead/?id=${lead_id}`);
+  redirect(`/go-cl/contratos/ver/?id=${contractId}`);
 }
 
 const EARLY_STAGES = ["novo", "abordado", "cativando", "briefing"];
@@ -91,9 +88,9 @@ export async function markSent(formData: FormData) {
   if (contract.lead_id) {
     const lead = await getLead(contract.lead_id).catch(() => null);
     if (lead && EARLY_STAGES.includes(lead.stage)) await moveLead(lead.id, "proposta");
-    revalidatePath(`/go-cl/${contract.lead_id}`);
+    revalidatePath(`/go-cl/lead/?id=${contract.lead_id}`);
   }
-  revalidatePath(`/go-cl/contratos/${id}`);
+  revalidatePath(`/go-cl/contratos/ver/?id=${id}`);
   revalidatePath("/go-cl");
 }
 
@@ -104,7 +101,7 @@ export async function backToDraft(formData: FormData) {
   const contract = await getContract(id);
   if (contract.status !== "enviado") return;
   await setContractStatus(id, "rascunho");
-  revalidatePath(`/go-cl/contratos/${id}`);
+  revalidatePath(`/go-cl/contratos/ver/?id=${id}`);
 }
 
 export type SignState = { error?: string; ok?: string } | null;
@@ -121,9 +118,9 @@ export async function markSigned(_: SignState, formData: FormData): Promise<Sign
   if (contract.status !== "enviado") return { error: "Marque o contrato como enviado antes de registrar a assinatura." };
 
   await setContractStatus(id.data, "assinado", name);
-  revalidatePath(`/go-cl/contratos/${id.data}`);
+  revalidatePath(`/go-cl/contratos/ver/?id=${id.data}`);
   revalidatePath("/go-cl");
-  if (contract.lead_id) revalidatePath(`/go-cl/${contract.lead_id}`);
+  if (contract.lead_id) revalidatePath(`/go-cl/lead/?id=${contract.lead_id}`);
   return { ok: "Contrato assinado." };
 }
 
@@ -133,6 +130,6 @@ export async function cancelContract(formData: FormData) {
   const contract = await getContract(id);
   if (contract.status === "assinado") return;
   await setContractStatus(id, "cancelado");
-  revalidatePath(`/go-cl/contratos/${id}`);
-  if (contract.lead_id) revalidatePath(`/go-cl/${contract.lead_id}`);
+  revalidatePath(`/go-cl/contratos/ver/?id=${id}`);
+  if (contract.lead_id) revalidatePath(`/go-cl/lead/?id=${contract.lead_id}`);
 }

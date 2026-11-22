@@ -1,0 +1,45 @@
+# GO Bunker! · Publica o app estático na hospedagem (ex.: Locaweb) por FTP.
+# Roda a cada envio para o GitHub. Sem os secrets de FTP, só gera e confere o build.
+#
+# Secrets do repositório (GitHub › Settings › Secrets and variables › Actions):
+#   FTP_SERVIDOR  ex.: ftp.seudominio.com.br
+#   FTP_USUARIO   usuário de FTP da hospedagem
+#   FTP_SENHA     senha de FTP
+#   FTP_PASTA     pasta de destino, ex.: public_html/ (ou public_html/sistema/)
+name: Publicar app
+
+on:
+  push:
+    branches: [main, app-estatico]
+  workflow_dispatch:
+
+concurrency:
+  group: publicar
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    env:
+      # Endereço e chave pública do Supabase: vão para o navegador de qualquer jeito (não são segredo).
+      NEXT_PUBLIC_SUPABASE_URL: https://qlcheadrtxlerorfrewz.supabase.co
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: sb_publishable_Sd-tugduNkrTRo9CpzoWKA_mIMXPEBd
+      FTP_SERVIDOR: ${{ secrets.FTP_SERVIDOR }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Enviar por FTP
+        if: env.FTP_SERVIDOR != ''
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVIDOR }}
+          username: ${{ secrets.FTP_USUARIO }}
+          password: ${{ secrets.FTP_SENHA }}
+          local-dir: ./out/
+          server-dir: ${{ secrets.FTP_PASTA || 'public_html/' }}

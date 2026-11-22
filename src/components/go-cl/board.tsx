@@ -84,7 +84,7 @@ export function LeadBoard({
                       <div className="flex items-center gap-2.5">
                         <Tile tint={t.tint} size="sm"><Icon3D e={t.icon} title={t.label} /></Tile>
                         <div className="min-w-0 flex-1">
-                          <Link href={`/go-cl/${lead.id}`} className="block truncate text-sm font-semibold hover:text-primary">{lead.company_name}</Link>
+                          <Link href={`/go-cl/lead/?id=${lead.id}`} className="block truncate text-sm font-semibold hover:text-primary">{lead.company_name}</Link>
                           <p className="truncate text-xs text-muted">
                             {lead.estimated_value != null && <b className="font-semibold text-ok">{compactBRL.format(lead.estimated_value)} · </b>}
                             {[lead.contact_name, lead.segment, lead.city].filter(Boolean).join(" · ") || "Sem detalhes"}

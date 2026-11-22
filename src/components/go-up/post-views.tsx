@@ -28,7 +28,7 @@ export function PostCalendar({ month, posts, today }: { month: string; posts: Po
                 <ul className="mt-1 flex flex-col gap-1">
                   {(byDay.get(day) ?? []).map((p) => (
                     <li key={p.id}>
-                      <Link href={`/go-up/posts/${p.id}`} title={`${p.title} · ${POST_STATUS[p.status].label}`}
+                      <Link href={`/go-up/posts/ver/?id=${p.id}`} title={`${p.title} · ${POST_STATUS[p.status].label}`}
                         className={`block truncate rounded-lg px-1.5 py-1 text-[11px] font-semibold ${POST_STATUS[p.status].cls}`}>
                         {NETWORK[p.network].icon} {localParts(p.scheduled_at!).time} {p.title}
                       </Link>
@@ -49,7 +49,7 @@ export function PostRow({ post, showClient = true }: { post: PostWithProject; sh
   const when = post.scheduled_at ? localParts(post.scheduled_at) : null;
   const eng = engagementRate(post);
   return (
-    <Link href={`/go-up/posts/${post.id}`} className="flex flex-wrap items-center gap-3 rounded-[1.5rem] p-2 transition hover:bg-tile/60">
+    <Link href={`/go-up/posts/ver/?id=${post.id}`} className="flex flex-wrap items-center gap-3 rounded-[1.5rem] p-2 transition hover:bg-tile/60">
       <Tile tint="purple" size="md">{NETWORK[post.network].icon}</Tile>
       <div className="min-w-40 flex-1">
         <p className="truncate font-semibold">{post.title}</p>

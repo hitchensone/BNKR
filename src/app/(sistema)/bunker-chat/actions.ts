@@ -1,11 +1,11 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
-import { redirect } from "next/navigation";
+import { redirect, revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
-import { requireAdmin, requireSession, requireStaff, todaySP } from "@/lib/data/session";
+import { requireAdmin, requireSession, requireStaff } from "@/lib/data/session";
 import { createChannel, deleteKnowledge, openAssistant, openDirect, saveKnowledge } from "@/lib/data/chat";
-import { answer, type AssistantResult } from "@/lib/chat/assistant";
+import { callFunction } from "@/lib/supabase/functions";
+import type { ChatMessage } from "@/lib/chat/helpers";
+
+export type AssistantResult = { message?: ChatMessage; error?: string } | null;
 
 export type ChatFormState = { error?: string } | null;
 
@@ -20,7 +20,7 @@ export async function openDirectAction(_: ChatFormState, formData: FormData): Pr
     return { error: (e as Error).message };
   }
   revalidatePath("/bunker-chat", "layout");
-  redirect(`/bunker-chat/${id}`);
+  redirect(`/bunker-chat/c/?id=${id}`);
 }
 
 const ChannelSchema = z.object({
@@ -41,7 +41,7 @@ export async function createChannelAction(_: ChatFormState, formData: FormData):
     return { error: (e as Error).message };
   }
   revalidatePath("/bunker-chat", "layout");
-  redirect(`/bunker-chat/${id}`);
+  redirect(`/bunker-chat/c/?id=${id}`);
 }
 
 /** Abre a conversa particular com o assistente. */
@@ -49,14 +49,19 @@ export async function openAssistantAction() {
   await requireStaff();
   const id = await openAssistant();
   revalidatePath("/bunker-chat", "layout");
-  redirect(`/bunker-chat/${id}`);
+  redirect(`/bunker-chat/c/?id=${id}`);
 }
 
 /** Chamado depois de enviar uma mensagem: o assistente responde se foi chamado. */
 export async function askAssistant(channelId: string, messageId: string): Promise<AssistantResult> {
-  const session = await requireSession();
+  await requireSession();
   if (!z.uuid().safeParse(channelId).success || !z.uuid().safeParse(messageId).success) return { error: "Mensagem inválida." };
-  return answer(session, channelId, messageId, await todaySP());
+  try {
+    const res = await callFunction<{ message?: ChatMessage; error?: string }>("assistente", { channelId, messageId });
+    return res.message ? { message: res.message } : null;
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "O assistente não conseguiu responder agora." };
+  }
 }
 
 // ---------------------------------------------------------------------

@@ -387,7 +387,7 @@ export function ProjectPortal({
                   <AccessForm projectId={project.id} clientId={project.client_id} />
                 ) : (
                   <p className="rounded-[1.25rem] bg-tint-yellow p-3 text-sm">
-                    Para criar acessos pelo sistema, adicione a variável <code className="font-semibold">SUPABASE_SECRET_KEY</code> no Netlify
+                    Para criar acessos pelo sistema, publique a função <code className="font-semibold">acessos</code> no Supabase
                     (a chave secreta do Supabase, em Project Settings › API Keys).
                   </p>
                 )}

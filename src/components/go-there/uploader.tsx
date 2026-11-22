@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { revalidatePath } from "@/lib/client-page";
 import { createClient } from "@/lib/supabase/client";
 import { safeFileName } from "@/lib/go-there/progress";
 import { saveUploadedFile } from "@/app/(sistema)/go-there/actions";
@@ -26,7 +26,6 @@ export function Uploader({
   label?: string;
   compact?: boolean;
 }) {
-  const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [visibility, setVisibility] = useState<"cliente" | "interno">("cliente");
   const [status, setStatus] = useState<{ busy: boolean; message?: string; error?: boolean }>({ busy: false });
@@ -65,7 +64,7 @@ export function Uploader({
         ? { busy: false, error: true, message: `${failed} arquivo${failed > 1 ? "s" : ""} não ${failed > 1 ? "foram enviados" : "foi enviado"}. Tente de novo.` }
         : { busy: false, message: "Enviado ✓" },
     );
-    router.refresh();
+    revalidatePath();
   }
 
   return (

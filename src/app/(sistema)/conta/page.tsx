@@ -1,6 +1,11 @@
-import { redirect } from "next/navigation";
+"use client";
+
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 
 // "Minha conta" agora fica em Ajustes.
 export default function AccountPage() {
-  redirect("/ajustes");
+  const router = useRouter();
+  useEffect(() => router.replace("/ajustes/"), [router]);
+  return null;
 }

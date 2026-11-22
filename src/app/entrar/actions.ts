@@ -22,5 +22,7 @@ export async function signIn(_: string | null, formData: FormData) {
 export async function signOut() {
   await createClient().auth.signOut();
   resetSession();
+  // Recarrega por inteiro: limpa tudo o que estava na memória da conta anterior.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/entrar/");
 }

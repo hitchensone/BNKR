@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireAdmin, todaySP } from "@/lib/data/session";
 import { createRecurring, createTransaction, deleteTransaction, endRecurring, setTransactionPaid } from "@/lib/data/finance";

@@ -1,6 +1,4 @@
-"use server";
-
-import { revalidatePath } from "next/cache";
+import { revalidatePath } from "@/lib/client-page";
 import { z } from "zod";
 import { requireStaff } from "@/lib/data/session";
 import { createLead, moveLead } from "@/lib/data/leads";
@@ -41,5 +39,5 @@ export async function changeStage(formData: FormData) {
   if (!LEAD_STAGES.some((s) => s.id === stage)) return;
   await moveLead(id, stage);
   revalidatePath("/go-cl");
-  revalidatePath(`/go-cl/${id}`);
+  revalidatePath(`/go-cl/lead/?id=${id}`);
 }

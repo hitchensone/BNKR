@@ -13,22 +13,27 @@ Sistema modular da GO Bunker! Mídia e Tecnologia. Cada módulo é uma área do 
 
 ## Stack
 
-- **Next.js 16** (App Router, TypeScript, Tailwind 4)
-- **Supabase**: Postgres, Auth, Storage, Realtime
-- Tudo que é do banco fica em `supabase/migrations`, versionado no Git. Nada é criado clicando no painel.
+- **Next.js 16** como **app estático** (`output: "export"`): o build gera a pasta `out/` com HTML, CSS e JS. Roda em qualquer hospedagem, inclusive compartilhada (Locaweb), e instala como app (manifesto em `public/`).
+- **Supabase**: Postgres, Auth, Storage, Realtime e **Edge Functions**. As telas falam direto com o banco; o RLS decide o que cada pessoa vê.
+- O que precisa de chave secreta roda em `supabase/functions`: `acessos` (criar e remover logins) e `assistente` (Assistente Bunker).
+- Tudo que é do banco fica em `supabase/migrations`, versionado no Git.
 
 ## Rodando no seu computador
 
-Precisa de Node 22+ e Docker Desktop (para o Supabase local).
-
 ```bash
 npm install
-npm run db:start          # sobe o Supabase local e aplica migrações + seed
-cp .env.example .env.local  # cole a URL e a publishable key que o db:start mostrou
-npm run dev               # http://localhost:3000
+cp .env.example .env.local   # URL e chave publicável do Supabase
+npm run dev                  # http://localhost:3000
+npm run build                # gera out/ para publicar
 ```
 
-**Primeiro acesso:** crie seu usuário no Supabase Studio local (http://127.0.0.1:54323 › Authentication › Add user) e entre pelo sistema. O primeiro usuário a entrar vira **owner** automaticamente. Depois disso, ninguém mais vira owner sozinho.
+## Publicação
+
+O GitHub Actions (`.github/workflows/publicar.yml`) gera o app a cada envio e manda por FTP para a hospedagem. Cadastre em GitHub › Settings › Secrets and variables › Actions: `FTP_SERVIDOR`, `FTP_USUARIO`, `FTP_SENHA` e, se quiser outra pasta, `FTP_PASTA` (padrão `public_html/`).
+
+No Supabase: Authentication › URL Configuration com o endereço do app (Site URL e Redirect URLs), e o segredo `GROQ_API_KEY` em Edge Functions › Secrets.
+
+Rotas com código usam `?id=` (ex.: `/go-cl/lead/?id=...`), para funcionar sem servidor.
 
 ## Estrutura
 
@@ -84,5 +89,5 @@ novo → abordado → cativando → briefing → proposta → negociação → g
 ## Indo para produção ou para servidor próprio
 
 - **Nuvem Supabase:** crie o projeto na região São Paulo, `npx supabase link` e `npm run db:push`. Rode o `seed.sql` uma vez pelo SQL Editor.
-- **Servidor próprio:** suba o Supabase self-hosted (Docker), rode as mesmas migrações e troque URL e chaves no `.env`. O código não muda.
+- **Servidor próprio:** suba o Supabase self-hosted (Docker), rode as mesmas migrações, publique as funções de `supabase/functions` e troque URL e chave no build. O código não muda.
 - **Backup:** `pg_dump` agendado + cópia do Storage, guardados fora do servidor.

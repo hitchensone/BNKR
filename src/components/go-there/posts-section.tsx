@@ -54,7 +54,7 @@ export function PortalPosts({ posts, isStaff, today }: { posts: PostWithProject[
                 )}
                 {p.status === "aprovacao" && !isStaff && <ReviewForm postId={p.id} />}
                 {isStaff && (
-                  <Link href={`/go-up/posts/${p.id}`} className="btn btn-soft h-10 bg-raised px-4 text-sm">Abrir no GO UP</Link>
+                  <Link href={`/go-up/posts/ver/?id=${p.id}`} className="btn btn-soft h-10 bg-raised px-4 text-sm">Abrir no GO UP</Link>
                 )}
               </li>
             ))}

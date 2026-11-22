@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
+import { revalidatePath } from "@/lib/client-page";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { listTime, type ChatSummary } from "@/lib/chat/helpers";
 import { createClient } from "@/lib/supabase/client";
@@ -24,10 +25,12 @@ export function ChatList({
   actions?: ReactNode;
 }) {
   const pathname = usePathname();
-  const router = useRouter();
+  const search = useSearchParams();
   const [query, setQuery] = useState("");
   const [showArchived, setShowArchived] = useState(false);
-  const activeId = pathname.startsWith("/bunker-chat/") ? pathname.split("/")[2] : null;
+  // Conversa aberta: /bunker-chat/c/?id=...; outra subtela (ex.: treinar) também esconde a lista no celular
+  const inSub = pathname.replace(/\/$/, "") !== "/bunker-chat";
+  const activeId = pathname.startsWith("/bunker-chat/c") ? search.get("id") : null;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -36,14 +39,14 @@ export function ChatList({
       .channel("chat-list")
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, () => {
         if (timer.current) clearTimeout(timer.current);
-        timer.current = setTimeout(() => router.refresh(), 500);
+        timer.current = setTimeout(() => revalidatePath(), 500);
       })
       .subscribe();
     return () => {
       if (timer.current) clearTimeout(timer.current);
       supabase.removeChannel(channel);
     };
-  }, [router]);
+  }, []);
 
   const q = query.trim().toLowerCase();
   const filtered = useMemo(
@@ -60,7 +63,7 @@ export function ChatList({
     return (
       <li key={c.id}>
         <Link
-          href={`/bunker-chat/${c.id}`}
+          href={`/bunker-chat/c/?id=${c.id}`}
           aria-current={active ? "page" : undefined}
           className={cx("flex items-center gap-3 rounded-[1.5rem] p-2 pr-3 transition", active ? "bg-tint-blue" : "hover:bg-tile/70")}
         >
@@ -96,7 +99,7 @@ export function ChatList({
   );
 
   return (
-    <aside className={cx("widget flex min-h-0 min-w-0 flex-1 flex-col p-2 lg:w-[22rem] lg:flex-none", activeId ? "hidden lg:flex" : "flex")} aria-label="Conversas">
+    <aside className={cx("widget flex min-h-0 min-w-0 flex-1 flex-col p-2 lg:w-[22rem] lg:flex-none", inSub ? "hidden lg:flex" : "flex")} aria-label="Conversas">
       <div className="flex items-center gap-2 p-2">
         <span className="tile size-10 bg-tint-green text-lg"><Icon3D e="💬" /></span>
         <h1 className="flex-1 text-xl font-bold tracking-tight">Bunker Chat</h1>
