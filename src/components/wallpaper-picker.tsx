@@ -21,7 +21,7 @@ function readSaved() {
   }
 }
 
-/** Cor do fundo do sistema. Vale neste aparelho, em todos os temas menos no Dark e no Studio. */
+/** Cor do fundo do sistema. Vale neste aparelho, no tema Padrão. */
 export function WallpaperPicker() {
   const current = useSyncExternalStore(subscribe, readSaved, () => DEFAULT_WALLPAPER);
 
@@ -56,7 +56,7 @@ export function WallpaperPicker() {
           );
         })}
       </div>
-      <p className="px-1 text-xs text-muted">Vale neste aparelho, em todos os temas menos no Dark mode e no Studio (que têm fundo próprio).</p>
+      <p className="px-1 text-xs text-muted">Vale neste aparelho, no tema Padrão (o Dark e o Studio têm fundo próprio).</p>
     </div>
   );
 }

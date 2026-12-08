@@ -5,7 +5,7 @@
    GO Bunker! · Tokens visuais e temas
    Padrão: fundo amarelo, cards brancos ligados por "pontes" côncavas.
    Temas (atributo data-theme no <html>, escolhido em Ajustes):
-     (padrão) · dark · glass (Just Glass) · glass-ish · liquid (Liquid Glass)
+     (padrão) · dark · studio
    ===================================================================== */
 :root {
   color-scheme: light;
@@ -92,71 +92,6 @@
   --tile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 5px 10px -6px rgb(0 0 0 / 0.5);
 }
 
-/* ---------- Vidro (base comum) ---------- */
-:root[data-theme="glass"],
-:root[data-theme="glass-ish"],
-:root[data-theme="liquid"] {
-  --raised: rgb(255 255 255 / 0.62);
-  --tile: rgb(255 255 255 / 0.34);
-  --tile-strong: rgb(255 255 255 / 0.48);
-  --border: rgb(255 255 255 / 0.55);
-  --muted: #6e6a5a;
-  --group-shadow: none;
-  --tile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 4px 10px -6px rgb(110 78 0 / 0.25);
-  --tint-red: rgb(255 225 220 / 0.7);
-  --tint-yellow: rgb(255 248 205 / 0.6);
-  --tint-green: rgb(222 247 211 / 0.7);
-  --tint-blue: rgb(223 230 255 / 0.75);
-  --tint-purple: rgb(235 226 255 / 0.75);
-  --tint-orange: rgb(255 232 214 / 0.7);
-}
-/* Just Glass: transparente e limpo */
-:root[data-theme="glass"] {
-  --surface: rgb(255 255 255 / 0.3);
-  --glass-filter: blur(12px) saturate(125%);
-  --glass-border: rgb(255 255 255 / 0.28);
-  /* chanfro suave: luz no alto à esquerda, reflexo fraco embaixo à direita, espessura embaixo */
-  --glass-highlight:
-    inset 1.2px 1.4px 1.6px -0.6px rgb(255 255 255 / 0.85),
-    inset -1px -1.2px 1.6px -0.6px rgb(255 255 255 / 0.32),
-    inset 0 -12px 20px -16px rgb(110 78 0 / 0.14),
-    inset 0 10px 20px -16px rgb(255 255 255 / 0.5);
-  --shadow-card: 0 20px 40px -24px rgb(110 78 0 / 0.45);
-}
-/* Glass Ish: fosco */
-:root[data-theme="glass-ish"] {
-  --surface: rgb(255 255 255 / 0.5);
-  --glass-filter: blur(30px) saturate(140%);
-  --glass-border: rgb(255 255 255 / 0.5);
-  --glass-highlight: inset 0 1px 0 rgb(255 255 255 / 0.6);
-  --shadow-card: 0 18px 36px -24px rgb(110 78 0 / 0.35);
-}
-/* Liquid Glass: vidro com refração real nas bordas (mapa de deslocamento por card,
-   ver components/liquid-glass.tsx; só Chrome/Edge), brilho especular, aro de luz
-   chanfrado e espessura. Nos outros navegadores fica o vidro com desfoque leve. */
-:root[data-theme="liquid"] {
-  --lg-tint-a: rgb(255 255 255 / 0.46);   /* tinta do vidro: topo */
-  --lg-tint-b: rgb(255 255 255 / 0.26);   /* tinta do vidro: base */
-  --lg-sheen: rgb(255 255 255 / 0.55);    /* reflexo especular */
-  --surface: rgb(255 255 255 / 0.32);
-  --glass-filter: blur(2.5px) saturate(160%) brightness(1.04);
-  --glass-border: transparent;
-  --glass-highlight:
-    inset 0 0 0 0.6px rgb(255 255 255 / 0.5),
-    inset 1.6px 1.8px 1.2px -0.8px rgb(255 255 255 / 0.95),
-    inset -1.4px -1.6px 1.2px -0.8px rgb(255 255 255 / 0.3),
-    inset 0 -14px 22px -16px rgb(110 78 0 / 0.12),
-    inset 0 14px 26px -18px rgb(255 255 255 / 0.45);
-  --shadow-card: 0 1.5px 2px -1px rgb(110 78 0 / 0.2), 0 18px 38px -20px rgb(110 78 0 / 0.38);
-}
-/* Fundo escuro nos temas de vidro: vidro mais leitoso, para o texto escuro continuar legível */
-:root[data-wall="escuro"]:is([data-theme="glass"], [data-theme="glass-ish"], [data-theme="liquid"]) {
-  --surface: rgb(255 255 255 / 0.62);
-  --lg-tint-a: rgb(255 255 255 / 0.78);
-  --lg-tint-b: rgb(255 255 255 / 0.62);
-  --muted: #565a6e;
-}
-
 /* ---------- Studio: claro, painel único branco com menu lateral ---------- */
 :root[data-theme="studio"] {
   --background: #e4e6eb;
@@ -234,35 +169,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Nos temas de vidro, formas suaves atrás dos cards dão o que o vidro refletir */
-:root[data-theme="glass"] body::before,
-:root[data-theme="glass-ish"] body::before,
-:root[data-theme="liquid"] body::before {
-  content: "";
-  position: fixed;
-  inset: -10%;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    radial-gradient(30rem 30rem at 18% 22%, rgb(255 255 255 / 0.7) 0%, transparent 60%),
-    radial-gradient(26rem 26rem at 82% 18%, color-mix(in oklab, var(--wall), black 14%) 0%, transparent 62%),
-    radial-gradient(34rem 28rem at 70% 85%, rgb(255 255 255 / 0.5) 0%, transparent 60%),
-    radial-gradient(22rem 22rem at 28% 82%, color-mix(in oklab, var(--wall), black 10%) 0%, transparent 62%);
-  filter: blur(10px);
-}
-/* Trama de pontos: é o que a refração e o fosco deformam */
-:root[data-theme="glass"] body::after,
-:root[data-theme="glass-ish"] body::after,
-:root[data-theme="liquid"] body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(circle, color-mix(in oklab, var(--wall), black 45%) 1.1px, transparent 1.6px) 0 0 / 20px 20px;
-  opacity: 0.22;
-}
-
 @layer components {
   /* ---------------------------------------------------------------
      Widget: card branco. Dentro de um .widget-group a sombra é do
@@ -285,47 +191,6 @@ body {
   }
   .widget-group.row { flex-direction: row; }
   .widget-group > .widget { box-shadow: var(--glass-highlight); }
-  /* Borda de luz do vidro: clara em cima/esquerda, apagando no meio */
-  :root:is([data-theme="glass"], [data-theme="glass-ish"], [data-theme="liquid"]) .widget { position: relative; }
-  :root:is([data-theme="glass"], [data-theme="liquid"]) .widget::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    padding: 1.1px;
-    filter: blur(0.35px);
-    background: linear-gradient(140deg, rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.35) 18%, rgb(255 255 255 / 0.06) 42%, rgb(255 255 255 / 0.04) 60%, rgb(255 255 255 / 0.28) 84%, rgb(255 255 255 / 0.55));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
-    pointer-events: none;
-  }
-  /* Liquid Glass: tinta translúcida + reflexo especular assimétrico; refração no backdrop */
-  :root[data-theme="liquid"] .widget {
-    background:
-      radial-gradient(130% 90% at 14% -18%, var(--lg-sheen) 0%, transparent 46%),
-      radial-gradient(70% 55% at 104% 112%, rgb(255 255 255 / 0.22) 0%, transparent 60%),
-      linear-gradient(172deg, var(--lg-tint-a), var(--lg-tint-b));
-    -webkit-backdrop-filter: blur(2.5px) saturate(160%) brightness(1.04);
-    backdrop-filter: var(--lg-ref,) blur(2.5px) saturate(160%) brightness(1.04);
-    isolation: isolate;
-  }
-  /* Card dentro de card: o vidro de dentro é raso (sem refração própria, que o Chrome
-     não consegue calcular dentro de outro backdrop), só tinta e brilho */
-  :root[data-theme="liquid"] .widget .widget {
-    background:
-      radial-gradient(120% 90% at 12% -20%, rgb(255 255 255 / 0.4) 0%, transparent 50%),
-      linear-gradient(172deg, rgb(255 255 255 / 0.42), rgb(255 255 255 / 0.24));
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  :root[data-theme="liquid"] .tile {
-    box-shadow: inset 1px 1.2px 1px -0.4px rgb(255 255 255 / 0.85), inset -0.8px -1px 1px -0.4px rgb(255 255 255 / 0.3), 0 4px 10px -6px rgb(110 78 0 / 0.25);
-  }
-  /* Vidro: os cards ficam soltos (a ponte não combina com transparência) */
-  :root:is([data-theme="glass"], [data-theme="glass-ish"], [data-theme="liquid"]) .bridge { visibility: hidden; }
-  :root:is([data-theme="glass"], [data-theme="glass-ish"], [data-theme="liquid"]) .widget-group > .widget { box-shadow: var(--glass-highlight), var(--shadow-card); }
-
   /* ---------------------------------------------------------------
      Ponte entre dois widgets, com cantos côncavos.
      Vertical (padrão): liga o card de cima ao de baixo.

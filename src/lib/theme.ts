@@ -3,9 +3,6 @@
 export const THEMES = [
   { id: "padrao", name: "Padrão", description: "Fundo amarelo e cards brancos" },
   { id: "dark", name: "Dark mode", description: "Escuro, para a noite" },
-  { id: "glass", name: "Just Glass", description: "Vidro transparente e limpo" },
-  { id: "glass-ish", name: "Glass Ish", description: "Vidro fosco, mais leitura" },
-  { id: "liquid", name: "Liquid Glass", description: "Vidro com refração, estilo Apple" },
   { id: "studio", name: "Studio", description: "Claro, painel único com menu lateral" },
 ] as const;
 
@@ -15,7 +12,7 @@ export const isTheme = (v: unknown): v is ThemeId => THEMES.some((t) => t.id ===
 
 export const THEME_STORAGE_KEY = "bnkr-tema";
 
-/* ---------- Cor do fundo (vale em todos os temas, menos no Dark) ---------- */
+/* ---------- Cor do fundo (vale no tema Padrão) ---------- */
 export const DEFAULT_WALLPAPER = "#fae04b";
 export const WALLPAPERS = [
   { name: "Amarelo GO Bunker (padrão)", hex: DEFAULT_WALLPAPER },
@@ -69,9 +66,9 @@ export function applyWallpaper(hex: string) {
 
 /**
  * Roda no <head>, antes de pintar a tela: aplica o tema guardado no aparelho
- * (sem piscar) e marca o motor do navegador (a refração só existe no Chrome/Edge).
+ * (sem piscar) e a cor do fundo.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var t=null,f=null;try{t=localStorage.getItem("${THEME_STORAGE_KEY}");f=localStorage.getItem("${WALLPAPER_STORAGE_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("tema");if(q)t=q;if(t&&t!=="padrao")d.setAttribute("data-theme",t);if(f&&/^#[0-9a-fA-F]{6}$/.test(f)){d.style.setProperty("--wall",f);if(${WALL_DARK_TEST})d.setAttribute("data-wall","escuro")}if(/Chrome\\//.test(navigator.userAgent))d.setAttribute("data-engine","chromium")}catch(e){}})();`;
+export const THEME_BOOT_SCRIPT = `(function(){try{var d=document.documentElement;var t=null,f=null;try{t=localStorage.getItem("${THEME_STORAGE_KEY}");f=localStorage.getItem("${WALLPAPER_STORAGE_KEY}")}catch(e){}var q=new URLSearchParams(location.search).get("tema");if(q)t=q;if(t==="dark"||t==="studio")d.setAttribute("data-theme",t);if(f&&/^#[0-9a-fA-F]{6}$/.test(f)){d.style.setProperty("--wall",f);if(${WALL_DARK_TEST})d.setAttribute("data-wall","escuro")}}catch(e){}})();`;
 
 /** Aplica o tema na página aberta e guarda no aparelho. */
 export function applyTheme(theme: ThemeId) {

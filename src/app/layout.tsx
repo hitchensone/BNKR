@@ -3,7 +3,6 @@ import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { THEME_BOOT_SCRIPT } from "@/lib/theme";
-import { LiquidGlass } from "@/components/liquid-glass";
 import { RouterBridge } from "@/lib/client-page";
 
 export const metadata: Metadata = {
@@ -29,7 +28,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <RouterBridge />
         {children}
-        <LiquidGlass />
       </body>
     </html>
   );

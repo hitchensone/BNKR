@@ -9,9 +9,6 @@ import { cx } from "./ui";
 const PREVIEW: Record<ThemeId, { bg: string; card: string; line: string; extra?: string }> = {
   padrao: { bg: "var(--wall, #fae04b)", card: "#ffffff", line: "#232a4d" },
   dark: { bg: "#12141b", card: "#1b1e29", line: "#eef0f8" },
-  glass: { bg: "var(--wall, #fae04b)", card: "rgb(255 255 255 / 0.28)", line: "#232a4d", extra: "inset 0 0 0 1px rgb(255 255 255 / 0.8)" },
-  "glass-ish": { bg: "var(--wall, #fae04b)", card: "rgb(255 255 255 / 0.6)", line: "#232a4d", extra: "inset 0 0 0 1px rgb(255 255 255 / 0.5)" },
-  liquid: { bg: "var(--wall, #fae04b)", card: "rgb(255 255 255 / 0.16)", line: "#232a4d", extra: "inset 2px 2px 2px rgb(255 255 255 / 0.9), inset -1px -1px 1px rgb(255 255 255 / 0.5)" },
   studio: { bg: "#e4e6eb", card: "#ffffff", line: "#1d1f3a", extra: "0 1px 2px rgb(29 31 58 / 0.08)" },
 };
 
@@ -32,7 +29,7 @@ export function ThemePicker({ saved }: { saved: ThemeId }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+      <div role="radiogroup" aria-label="Tema" className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-3">
         {THEMES.map((t) => {
           const p = PREVIEW[t.id];
           const on = current === t.id;
@@ -49,8 +46,7 @@ export function ThemePicker({ saved }: { saved: ThemeId }) {
                 aria-hidden
                 className="relative block h-20 overflow-hidden rounded-[0.9rem]"
                 style={{
-                  background: t.id === "padrao" || t.id === "dark" || t.id === "studio" ? p.bg
-                    : `radial-gradient(60% 70% at 20% 25%, #fff 0%, transparent 60%), radial-gradient(50% 60% at 85% 20%, color-mix(in oklab, ${p.bg}, black 18%) 0%, transparent 65%), ${p.bg}`,
+                  background: p.bg,
                 }}
               >
                 <span className="absolute left-2.5 top-2.5 h-8 w-[55%] rounded-lg" style={{ background: p.card, boxShadow: p.extra, backdropFilter: "blur(6px)" }}>
@@ -70,7 +66,7 @@ export function ThemePicker({ saved }: { saved: ThemeId }) {
         })}
       </div>
       <p className="px-1 text-xs text-muted" role="status">
-        {pending ? "Salvando..." : msg ?? "O tema vale em qualquer aparelho em que você entrar. O Liquid Glass tem refração no Chrome e no Edge; nos outros navegadores, vira vidro comum."}
+        {pending ? "Salvando..." : msg ?? "O tema vale em qualquer aparelho em que você entrar."}
       </p>
     </div>
   );
