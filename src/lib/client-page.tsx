@@ -8,6 +8,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { LoadingScreen } from "@/components/loading-screen";
 import { Widget } from "@/components/ui";
+import { createClient } from "@/lib/supabase/client";
 
 // ---------------------------------------------------------------------
 // Recarregar: quem salva avisa, as telas abertas buscam de novo
@@ -31,6 +32,12 @@ export function RouterBridge() {
   const router = useRouter();
   useEffect(() => {
     nav = router;
+  }, [router]);
+  useEffect(() => {
+    const { data } = createClient().auth.onAuthStateChange((event) => {
+      if (event === "PASSWORD_RECOVERY" && !location.pathname.startsWith("/entrar/nova-senha")) router.replace("/entrar/nova-senha/");
+    });
+    return () => data.subscription.unsubscribe();
   }, [router]);
   return null;
 }
