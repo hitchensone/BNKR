@@ -4,14 +4,13 @@
 /* =====================================================================
    GO Bunker! · Tokens visuais e temas
    Padrão: fundo amarelo, cards brancos ligados por "pontes" côncavas.
-   Temas (atributo data-theme no <html>, escolhido em Ajustes):
-     (padrão) · dark · studio
+   Tema único: Studio (data-theme="studio" fixo no <html>).
+   O :root guarda a base; o bloco Studio sobrescreve.
    ===================================================================== */
 :root {
   color-scheme: light;
   font-size: 15px;
 
-  /* Cor do fundo: amarelo padrão, ou a escolhida em Ajustes (vale em todos os temas, menos no Dark) */
   --wall: #fae04b;
   --background: var(--wall);
   --bg-glow-1: color-mix(in oklab, var(--wall), white 52%);
@@ -59,37 +58,6 @@
   --glass-filter: none;
   --glass-border: transparent;
   --glass-highlight: 0 0 #0000;
-}
-
-/* ---------- Dark ---------- */
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --background: #12141b;
-  --bg-glow-1: #1c2030;
-  --bg-glow-2: #0c0e13;
-  --surface: #1b1e29;
-  --raised: #2a2f40;
-  --tile: #242837;
-  --tile-strong: #2d3243;
-  --foreground: #eef0f8;
-  --muted: #8f95ad;
-  --border: #2a2f3f;
-  --primary: #6f87ff;
-  --primary-from: #7d93ff;
-  --primary-to: #5571ff;
-  --ok: #86d873;
-  --warn: #f3d35b;
-  --violet: #b9a2ff;
-  --orange-ink: #ff9b6e;
-  --tint-red: rgb(255 90 54 / 0.16);
-  --tint-yellow: rgb(250 224 75 / 0.14);
-  --tint-green: rgb(90 200 100 / 0.15);
-  --tint-blue: rgb(111 135 255 / 0.18);
-  --tint-purple: rgb(160 120 255 / 0.18);
-  --tint-orange: rgb(255 140 60 / 0.16);
-  --shadow-card: 0 18px 40px -22px rgb(0 0 0 / 0.7), 0 2px 6px -2px rgb(0 0 0 / 0.4);
-  --group-shadow: drop-shadow(0 14px 18px rgb(0 0 0 / 0.35));
-  --tile-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 5px 10px -6px rgb(0 0 0 / 0.5);
 }
 
 /* ---------- Studio: claro, painel único branco com menu lateral ---------- */
@@ -460,6 +428,7 @@ body {
     width: 2.75rem;
     height: 2.75rem;
     border-radius: 999px;
+    overflow: hidden;
     color: #fff;
     font-weight: 800;
     background: linear-gradient(135deg, var(--accent-from), var(--accent-to));

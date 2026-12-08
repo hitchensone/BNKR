@@ -31,7 +31,7 @@ function Logo({ className }: { className?: string }) {
 }
 
 /** Dock lateral (desktop) e barra inferior (celular) com os módulos. */
-export function Dock({ modules, user }: { modules: DockModule[]; user?: { name: string; role: string } }) {
+export function Dock({ modules, user }: { modules: DockModule[]; user?: { name: string; role: string; avatar?: string | null } }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 
@@ -62,7 +62,12 @@ export function Dock({ modules, user }: { modules: DockModule[]; user?: { name: 
             <Logo className="size-11" />
             {user && (
               <div className="dock-profile">
-                <span className="dock-avatar" aria-hidden>{user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("")}</span>
+                <span className="dock-avatar" aria-hidden>
+                  {user.avatar
+                    // eslint-disable-next-line @next/next/no-img-element
+                    ? <img src={user.avatar} alt="" className="size-full rounded-full object-cover" />
+                    : user.name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]!.toUpperCase()).join("")}
+                </span>
                 <span className="min-w-0">
                   <span className="block font-bold leading-tight">{user.name}</span>
                   <span className="block text-xs text-muted">{user.role}</span>

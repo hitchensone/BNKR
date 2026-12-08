@@ -1,7 +1,6 @@
 import { createClient } from "@/lib/supabase/client";
 import { redirect } from "@/lib/client-page";
 import type { AppRole } from "@/lib/types";
-import { isTheme, type ThemeId } from "@/lib/theme";
 
 export type Session = NonNullable<Awaited<ReturnType<typeof loadSession>>>;
 
@@ -13,7 +12,7 @@ async function loadSession() {
 
   const [{ data: roles }, { data: profile }] = await Promise.all([
     supabase.from("user_roles").select("role, client_id").eq("user_id", userId),
-    supabase.from("profiles").select("full_name, avatar_url, theme").eq("id", userId).maybeSingle(),
+    supabase.from("profiles").select("full_name, avatar_url, phone, cargo, instagram, nascimento").eq("id", userId).maybeSingle(),
   ]);
 
   const list = (roles ?? []) as { role: AppRole; client_id: string | null }[];
@@ -23,7 +22,13 @@ async function loadSession() {
     roles: list.map((r) => r.role),
     clientIds: list.filter((r) => r.client_id).map((r) => r.client_id as string),
     isStaff: list.some((r) => r.role !== "client"),
-    theme: (isTheme(profile?.theme) ? profile.theme : "padrao") as ThemeId,
+    email: (data.claims.email as string | undefined) ?? "",
+    fullName: profile?.full_name ?? "",
+    avatar: (profile?.avatar_url as string | null) ?? null,
+    phone: (profile?.phone as string | null) ?? null,
+    cargo: (profile?.cargo as string | null) ?? null,
+    instagram: (profile?.instagram as string | null) ?? null,
+    nascimento: (profile?.nascimento as string | null) ?? null,
   };
 }
 
@@ -43,7 +48,7 @@ export function getSession() {
   return current;
 }
 
-/** Esquece a sessão guardada (ex.: depois de trocar o tema ou o nome). */
+/** Esquece a sessão guardada (ex.: depois de trocar a foto ou o nome). */
 export function resetSession() {
   current = null;
 }

@@ -21,6 +21,12 @@ export function revalidatePath(..._args: unknown[]) {
   listeners.forEach((l) => l());
 }
 
+/** Escuta os avisos de "algo foi salvo" (devolve a função para parar de escutar). */
+export function onRevalidate(fn: () => void) {
+  listeners.add(fn);
+  return () => void listeners.delete(fn);
+}
+
 // ---------------------------------------------------------------------
 // Navegar de dentro de uma ação
 // ---------------------------------------------------------------------

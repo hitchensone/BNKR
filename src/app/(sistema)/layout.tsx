@@ -7,6 +7,7 @@ import { Shell } from "@/components/shell";
 import { getSession, type Session } from "@/lib/data/session";
 import { modulesFor } from "@/lib/modules";
 import { createClient } from "@/lib/supabase/client";
+import { onRevalidate } from "@/lib/client-page";
 
 const roleLabel = (roles: string[]) =>
   roles.includes("owner") ? "Fundador" : roles.includes("admin") ? "Administração" : roles.includes("team") ? "Equipe" : "Cliente";
@@ -27,8 +28,11 @@ export default function SystemLayout({ children }: { children: ReactNode }) {
     const { data } = createClient().auth.onAuthStateChange((event) => {
       if (event === "SIGNED_OUT") router.replace("/entrar/");
     });
+    // foto ou nome trocados em Ajustes: atualiza o menu
+    const stop = onRevalidate(() => getSession().then((s) => alive && s && setSession(s)));
     return () => {
       alive = false;
+      stop();
       data.subscription.unsubscribe();
     };
   }, [router]);
@@ -43,7 +47,7 @@ export default function SystemLayout({ children }: { children: ReactNode }) {
 
   const modules = modulesFor(session.roles).map(({ id, name, href, icon, tint }) => ({ id, name, href, icon, tint }));
   return (
-    <Shell modules={modules} theme={session.theme} user={{ name: session.name, role: roleLabel(session.roles) }}>
+    <Shell modules={modules} user={{ name: session.name, role: roleLabel(session.roles), avatar: session.avatar }}>
       <Suspense fallback={<LoadingScreen />}>{children}</Suspense>
     </Shell>
   );

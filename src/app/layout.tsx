@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import "./globals.css";
-import { THEME_BOOT_SCRIPT } from "@/lib/theme";
 import { RouterBridge } from "@/lib/client-page";
 
 export const metadata: Metadata = {
@@ -13,18 +12,16 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "GO Bunker!", statusBarStyle: "default" },
 };
 
-export const viewport: Viewport = { themeColor: "#fae04b" };
+export const viewport: Viewport = { themeColor: "#e4e6eb" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
       lang="pt-BR"
+      data-theme="studio"
       suppressHydrationWarning
       className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-      </head>
       <body className="min-h-full flex flex-col">
         <RouterBridge />
         {children}

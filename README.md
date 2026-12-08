@@ -8,7 +8,7 @@ Sistema modular da GO Bunker! Mídia e Tecnologia. Cada módulo é uma área do 
 | **GO UP** | Work OS: demandas, fluxo configurável, modelos, equipe, postagens e estatísticas | Pronto |
 | **GO GRAND** | Financeiro: lançamentos, recorrentes, indicadores e comparativos | Pronto |
 | **GO THERE** | Portal do cliente: etapas, mural, pedidos de arquivo, entregas e acessos | Pronto |
-| **AJUSTES** | Tema (Padrão, Dark, Studio), cor do fundo, conta e dados da agência | Pronto |
+| **AJUSTES** | Minha conta (foto, cargo, contato, nascimento), senha e dados da agência | Pronto |
 | **BUNKER CHAT** | Chat em tempo real (equipe, conversas diretas, cliente por projeto) e Assistente Bunker | Pronto |
 
 ## Stack
@@ -76,7 +76,8 @@ novo → abordado → cativando → briefing → proposta → negociação → g
 
 ## Visual
 
-- Tokens e temas em `src/app/globals.css` (atributo `data-theme` no `<html>`). O tema fica no perfil (`profiles.theme`) e no aparelho, aplicado antes de pintar a tela.
+- Visual único: tema Studio, com tokens em `src/app/globals.css` (`data-theme="studio"` fixo no `<html>`).
+- Fotos de perfil no bucket público `fotos` do Supabase (cada pessoa só grava na própria pasta), reduzidas para 512px antes do envio.
 - Ícones 3D: [Fluent Emoji 3D](https://github.com/microsoft/fluentui-emoji) da Microsoft (licença MIT), em `public/icons/3d`. Qualquer emoji passado para `<Tile>` ou `<Icon3D>` vira o ícone 3D quando existe.
 
 ## Assistente Bunker

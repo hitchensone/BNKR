@@ -1,12 +1,11 @@
 "use client";
 
 import { Loader, usePageQuery } from "@/lib/client-page";
-import { ThemePicker } from "@/components/theme-picker";
-import { WallpaperPicker } from "@/components/wallpaper-picker";
 import { Tile, Widget } from "@/components/ui";
 import { requireSession } from "@/lib/data/session";
 import { PasswordForm } from "../conta/form";
 import { AgencyForm } from "./agency-form";
+import { AvatarPicker, ProfileForm } from "./profile-form";
 import { getAgencySettings } from "@/lib/data/contracts";
 
 export default function SettingsPage() {
@@ -24,38 +23,34 @@ export default function SettingsPage() {
               <Tile tint="orange" size="lg">⚙️</Tile>
               <div>
                 <h1 className="text-xl font-bold tracking-tight">Ajustes</h1>
-                <p className="text-sm text-muted">Aparência do sistema, sua conta e dados da agência.</p>
+                <p className="text-sm text-muted">Sua conta, senha e dados da agência.</p>
               </div>
             </Widget>
 
-            <Widget className="flex flex-col gap-4 p-5">
+            <Widget className="flex flex-col gap-5 p-5">
               <div className="flex items-center gap-3">
-                <Tile tint="yellow" size="md">🎨</Tile>
+                <Tile tint="blue" size="md">👤</Tile>
                 <div>
-                  <h2 className="font-bold">Tema</h2>
-                  <p className="text-xs text-muted">Escolha como o sistema aparece para você.</p>
+                  <h2 className="font-bold">Minha conta</h2>
+                  <p className="text-xs text-muted">Sua foto e seus dados aparecem para a equipe.</p>
                 </div>
               </div>
-              <ThemePicker saved={session.theme} />
-            </Widget>
-
-            <Widget className="flex flex-col gap-4 p-5">
-              <div className="flex items-center gap-3">
-                <Tile tint="blue" size="md">🖼️</Tile>
-                <div>
-                  <h2 className="font-bold">Cor do fundo</h2>
-                  <p className="text-xs text-muted">O amarelo é o padrão. Escolha outra cor se preferir.</p>
+              <div className="grid gap-6 md:grid-cols-[10rem_1fr]">
+                <div className="flex flex-col items-center gap-1 self-start text-center">
+                  <AvatarPicker name={session.name} avatar={session.avatar} />
+                  <p className="mt-1 font-bold leading-tight">{session.name}</p>
+                  {session.cargo && <p className="text-xs text-muted">{session.cargo}</p>}
                 </div>
+                <ProfileForm session={session} />
               </div>
-              <WallpaperPicker />
             </Widget>
 
             <Widget className="grid gap-5 p-5 md:grid-cols-[1fr_1.2fr]">
               <div className="flex items-center gap-3 self-start">
-                <Tile tint="blue" size="md">👤</Tile>
-                <div className="min-w-0">
-                  <h2 className="font-bold">Minha conta</h2>
-                  <p className="truncate text-sm text-muted">{session.name}</p>
+                <Tile tint="purple" size="md">🔒</Tile>
+                <div>
+                  <h2 className="font-bold">Senha</h2>
+                  <p className="text-xs text-muted">Troque a senha de acesso ao sistema.</p>
                 </div>
               </div>
               <PasswordForm />
