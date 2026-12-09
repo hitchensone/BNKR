@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import { initialsOf, type ChatKind, type ChatMessage, type ChatSummary } from "@/lib/chat/helpers";
+import { initialsOf, isChatColor, type ChatColor, type ChatKind, type ChatMessage, type ChatSummary } from "@/lib/chat/helpers";
 import type { StaffMember } from "@/lib/go-up/types";
 
 // Camada de dados do BUNKER CHAT. O RLS decide quem vê cada conversa.
@@ -7,7 +7,7 @@ import type { StaffMember } from "@/lib/go-up/types";
 type ChatRow = {
   id: string; kind: ChatKind; name: string | null; description: string | null; project_id: string | null;
   archived: boolean; last_message_at: string | null; unread: number; last_body: string | null;
-  last_author: string | null; other_user: string | null;
+  last_author: string | null; other_user: string | null; color: string | null; created_by: string | null; members: number;
 };
 
 type ProjectRow = { id: string; name: string; status: string; client: { name: string; trade_name: string | null } | null };
@@ -31,8 +31,10 @@ export async function listChats(isStaff: boolean): Promise<ChatSummary[]> {
     const base = {
       id: r.id, kind: r.kind, unread: r.unread, last_message_at: r.last_message_at, last_body: r.last_body,
       last_author: r.last_author, archived: r.archived, project_id: r.project_id,
+      color: isChatColor(r.color) ? r.color : null, created_by: r.created_by, members: r.members ?? 0,
     };
     if (r.kind === "canal") return [{ ...base, title: r.name ?? "canal", subtitle: r.description, icon: "#" }];
+    if (r.kind === "grupo") return [{ ...base, title: r.name ?? "Grupo", subtitle: `Grupo · ${r.members} pessoas`, icon: "👥" }];
     if (r.kind === "direto" && botIds.has(r.id)) {
       return [{ ...base, title: "Assistente Bunker", subtitle: "Sua conversa particular", icon: "🤖", last_author: r.last_author === "Assistente Bunker" ? "Assistente" : r.last_author }];
     }
@@ -56,20 +58,31 @@ export async function listChats(isStaff: boolean): Promise<ChatSummary[]> {
 
 export async function getChannel(id: string) {
   const supabase = await createClient();
-  const { data, error } = await supabase.from("chat_channels").select("id, kind, name, description, project_id, is_assistant").eq("id", id).maybeSingle();
+  const [{ data, error }, { data: members }] = await Promise.all([
+    supabase.from("chat_channels").select("id, kind, name, description, project_id, is_assistant, color, created_by").eq("id", id).maybeSingle(),
+    supabase.from("chat_members").select("user_id").eq("channel_id", id),
+  ]);
   if (error) throw error;
-  return data as { id: string; kind: ChatKind; name: string | null; description: string | null; project_id: string | null; is_assistant: boolean } | null;
+  if (!data) return null;
+  return {
+    ...(data as { id: string; kind: ChatKind; name: string | null; description: string | null; project_id: string | null; is_assistant: boolean; created_by: string | null }),
+    color: (isChatColor(data.color) ? data.color : null) as ChatColor | null,
+    members: (members ?? []).map((m) => m.user_id as string),
+  };
 }
 
-/** Últimas mensagens da conversa, da mais antiga para a mais nova. */
-export async function listMessages(channelId: string, limit = 150) {
+export type ChannelInfo = NonNullable<Awaited<ReturnType<typeof getChannel>>>;
+
+/** Últimas mensagens da conversa, da mais antiga para a mais nova (depois de um "apagar conversa"). */
+export async function listMessages(channelId: string, userId: string, limit = 150) {
   const supabase = await createClient();
-  const { data, error } = await supabase
+  const { data: read } = await supabase.from("chat_reads").select("cleared_at").eq("channel_id", channelId).eq("user_id", userId).maybeSingle();
+  let q = supabase
     .from("chat_messages")
     .select("id, channel_id, author_id, author_name, kind, body, edited_at, deleted_at, created_at")
-    .eq("channel_id", channelId)
-    .order("created_at", { ascending: false })
-    .limit(limit);
+    .eq("channel_id", channelId);
+  if (read?.cleared_at) q = q.gt("created_at", read.cleared_at);
+  const { data, error } = await q.order("created_at", { ascending: false }).limit(limit);
   if (error) throw error;
   return ((data ?? []) as ChatMessage[]).reverse();
 }
@@ -93,6 +106,23 @@ export async function createChannel(name: string, description: string | null) {
   if (error) throw new Error(error.message);
   return data.id as string;
 }
+
+async function rpc<T = void>(fn: string, args: Record<string, unknown>) {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc(fn, args);
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+export const createGroup = (name: string, color: ChatColor | null, members: string[]) =>
+  rpc<string>("create_chat_group", { _name: name, _color: color, _members: members });
+export const addMembers = (channelId: string, users: string[]) =>
+  rpc<string>("add_chat_members", { _channel: channelId, _users: users });
+export const styleChat = (channelId: string, name: string, color: ChatColor | null) =>
+  rpc("style_chat", { _channel: channelId, _name: name, _color: color });
+export const leaveGroup = (channelId: string) => rpc("leave_chat_group", { _channel: channelId });
+export const deleteChat = (channelId: string) => rpc("delete_chat", { _channel: channelId });
+export const clearChat = (channelId: string) => rpc("clear_chat", { _channel: channelId });
 
 export async function openAssistant() {
   const supabase = await createClient();

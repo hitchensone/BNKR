@@ -125,6 +125,9 @@
   --radius-tile: var(--radius-tile);
 }
 
+/* Reserva o espaço da barra de rolagem: a moldura não muda de largura entre telas curtas e longas */
+html { scrollbar-gutter: stable; }
+
 body {
   background:
     radial-gradient(1100px 620px at 8% -12%, var(--bg-glow-1) 0%, transparent 62%),
@@ -418,7 +421,13 @@ body {
     align-items: stretch;
   }
   :root[data-theme="studio"] .dock-head { display: flex; flex-direction: column; gap: 1.5rem; }
-  :root[data-theme="studio"] .dock-head > a { width: 2.25rem; height: 2.25rem; }
+  /* Logo grande, centralizado e proporcional à janela */
+  :root[data-theme="studio"] .dock-head > a {
+    align-self: center;
+    width: clamp(4rem, 6.5vw, 6rem);
+    height: clamp(4rem, 6.5vw, 6rem);
+  }
+  :root[data-theme="studio"] .dock-head > a > span { font-size: clamp(0.85rem, 1.35vw, 1.3rem); }
   :root[data-theme="studio"] .dock-group > .bridge { display: none; }
   :root[data-theme="studio"] .dock-profile { display: flex; align-items: center; gap: 0.75rem; }
   :root[data-theme="studio"] .dock-avatar {

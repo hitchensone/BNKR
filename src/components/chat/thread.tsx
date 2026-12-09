@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { dayLabel, groupMessages, initialsOf, linkify, timeOf, upsertMessage, type ChatMessage } from "@/lib/chat/helpers";
+import { colorBg, dayLabel, groupMessages, initialsOf, linkify, timeOf, upsertMessage, type ChatColor, type ChatMessage } from "@/lib/chat/helpers";
 import { createClient } from "@/lib/supabase/client";
 import { askAssistant } from "@/app/(sistema)/bunker-chat/actions";
 import { mentionsAssistant } from "@/lib/chat/prompt";
@@ -49,6 +49,7 @@ export function ChatThread({
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [thinking, setThinking] = useState(false);
+  const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
   const nearBottom = useRef(true);
   const input = useRef<HTMLTextAreaElement>(null);
@@ -126,6 +127,24 @@ export function ChatThread({
     await supabase.from("chat_messages").update({ deleted_at: now }).eq("id", id);
   }
 
+  async function saveEdit() {
+    if (!editing) return;
+    const body = editing.text.trim();
+    const original = messages.find((m) => m.id === editing.id);
+    setEditing(null);
+    if (!original || !body || body === original.body) return;
+    if (body.length > 4000) {
+      setError("Mensagem muito longa (máx. 4.000 caracteres).");
+      return;
+    }
+    setMessages((list) => list.map((m) => (m.id === original.id ? { ...m, body, edited_at: new Date().toISOString() } : m)));
+    const { error: err } = await supabase.from("chat_messages").update({ body }).eq("id", original.id);
+    if (err) {
+      setMessages((list) => list.map((m) => (m.id === original.id ? original : m)));
+      setError("Não foi possível editar a mensagem.");
+    }
+  }
+
   function submit() {
     const text = draft;
     setDraft("");
@@ -165,6 +184,13 @@ export function ChatThread({
           <div key={g.day} className="flex flex-col">
             <p className="sticky top-0 z-10 mx-auto my-3 rounded-full bg-tile px-3 py-1 text-[11px] font-semibold text-muted">{dayLabel(g.day, today)}</p>
             {g.items.map((m) => {
+              if (m.kind === "sistema") {
+                return (
+                  <p key={m.id} className="mx-auto my-2 max-w-[85%] text-center text-xs text-muted">
+                    {m.body} · {timeOf(m.created_at)}
+                  </p>
+                );
+              }
               const mine = m.author_id === me.id && m.kind === "usuario";
               const bot = m.kind === "assistente";
               const failed = (m as Pending).failed;
@@ -178,7 +204,29 @@ export function ChatThread({
                   )}
                   <div className={cx("flex max-w-[min(36rem,85%)] flex-col", mine ? "items-end" : "items-start")}>
                     {m.first && !mine && <p className="mb-0.5 px-1 text-xs font-semibold text-muted">{name}</p>}
-                    {m.deleted_at ? (
+                    {editing?.id === m.id ? (
+                      <div className="flex w-[min(30rem,80vw)] flex-col gap-1.5">
+                        <textarea
+                          autoFocus
+                          value={editing.text}
+                          onChange={(e) => setEditing({ id: m.id, text: e.target.value })}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                              e.preventDefault();
+                              void saveEdit();
+                            }
+                            if (e.key === "Escape") setEditing(null);
+                          }}
+                          rows={Math.min(6, Math.max(2, editing.text.split("\n").length))}
+                          aria-label="Editar mensagem"
+                          className="field h-auto resize-none py-2 text-[15px]"
+                        />
+                        <div className="flex justify-end gap-2 text-xs">
+                          <button type="button" onClick={() => setEditing(null)} className="font-medium text-muted hover:text-foreground">Cancelar</button>
+                          <button type="button" onClick={() => void saveEdit()} className="font-semibold text-primary">Salvar</button>
+                        </div>
+                      </div>
+                    ) : m.deleted_at ? (
                       <p className="rounded-[1.25rem] border border-dashed border-border px-3.5 py-2 text-sm italic text-muted">Mensagem apagada</p>
                     ) : (
                       <button
@@ -198,10 +246,16 @@ export function ChatThread({
                     )}
                     <p className="mt-0.5 flex items-center gap-2 px-1 text-[10px] text-muted">
                       {failed ? <span className="font-semibold text-accent">Falhou · toque para reenviar</span> : timeOf(m.created_at)}
-                      {mine && !m.deleted_at && !failed && (
-                        <button type="button" onClick={() => void remove(m.id)} className="opacity-0 transition hover:text-accent focus:opacity-100 group-hover:opacity-100">
-                          apagar
-                        </button>
+                      {m.edited_at && !m.deleted_at && <span>· editada</span>}
+                      {mine && !m.deleted_at && !failed && editing?.id !== m.id && (
+                        <>
+                          <button type="button" onClick={() => setEditing({ id: m.id, text: m.body })} className="opacity-0 transition hover:text-primary focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                            editar
+                          </button>
+                          <button type="button" onClick={() => void remove(m.id)} className="opacity-0 transition hover:text-accent focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
+                            apagar
+                          </button>
+                        </>
                       )}
                     </p>
                   </div>
@@ -257,11 +311,11 @@ export function ChatThread({
   );
 }
 
-export function ThreadHeader({ icon, tint, title, subtitle, href, hrefLabel }: { icon: string; tint: string; title: string; subtitle?: string | null; href?: string; hrefLabel?: string }) {
+export function ThreadHeader({ icon, tint, title, subtitle, href, hrefLabel, color, menu }: { icon: string; tint: string; title: string; subtitle?: string | null; href?: string; hrefLabel?: string; color?: ChatColor | null; menu?: ReactNode }) {
   return (
     <>
       <Link href="/bunker-chat" aria-label="Voltar às conversas" className="tile size-11 text-lg lg:hidden">←</Link>
-      <span className={cx("tile size-10 shrink-0 text-lg", tint)}><Icon3D e={icon} /></span>
+      <span className={cx("tile size-10 shrink-0 text-lg", color ? "text-white" : tint)} style={color ? { background: colorBg(color) } : undefined}><Icon3D e={icon} /></span>
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-lg font-bold">{title}</h2>
         {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
@@ -271,6 +325,7 @@ export function ThreadHeader({ icon, tint, title, subtitle, href, hrefLabel }: {
           <span aria-hidden className="sm:hidden"><Icon3D e={hrefLabel ? "🧠" : "🛰️"} /></span><span className="hidden sm:inline">{hrefLabel ?? "Abrir projeto"}</span>
         </Link>
       )}
+      {menu}
     </>
   );
 }

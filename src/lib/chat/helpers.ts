@@ -1,6 +1,23 @@
 // Regras puras do BUNKER CHAT (testáveis sem banco).
 
-export type ChatKind = "canal" | "direto" | "projeto";
+export type ChatKind = "canal" | "direto" | "projeto" | "grupo";
+
+/** Cores que grupos e canais podem ter na lista de conversas. */
+export const CHAT_COLORS = [
+  { id: "blue", name: "Azul", hex: "#4c5ff0", from: "#7690ff" },
+  { id: "purple", name: "Roxo", hex: "#7b55f2", from: "#a68cff" },
+  { id: "green", name: "Verde", hex: "#0bc48a", from: "#2fe0a8" },
+  { id: "yellow", name: "Amarelo", hex: "#ff9b3a", from: "#ffc95f" },
+  { id: "orange", name: "Laranja", hex: "#ff6b42", from: "#ff9c70" },
+  { id: "red", name: "Vermelho", hex: "#ee3e68", from: "#ff6f8e" },
+] as const;
+export type ChatColor = (typeof CHAT_COLORS)[number]["id"];
+export const isChatColor = (v: unknown): v is ChatColor => CHAT_COLORS.some((c) => c.id === v);
+/** Fundo em degradê da cor (para o ícone na lista). */
+export const colorBg = (c: ChatColor) => {
+  const x = CHAT_COLORS.find((k) => k.id === c)!;
+  return `linear-gradient(135deg, ${x.from}, ${x.hex})`;
+};
 
 export interface ChatMessage {
   id: string;
@@ -26,6 +43,9 @@ export interface ChatSummary {
   last_author: string | null;
   archived: boolean;
   project_id: string | null;
+  color: ChatColor | null;
+  created_by: string | null;
+  members: number;
 }
 
 const TZ = "America/Sao_Paulo";

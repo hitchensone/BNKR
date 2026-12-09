@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { revalidatePath } from "@/lib/client-page";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { listTime, type ChatSummary } from "@/lib/chat/helpers";
+import { colorBg, listTime, type ChatSummary } from "@/lib/chat/helpers";
 import { createClient } from "@/lib/supabase/client";
 import { cx } from "../ui";
 import { Icon3D } from "@/components/icon3d";
@@ -67,7 +67,17 @@ export function ChatList({
           aria-current={active ? "page" : undefined}
           className={cx("flex items-center gap-3 rounded-[1.5rem] p-2 pr-3 transition", active ? "bg-tint-blue" : "hover:bg-tile/70")}
         >
-          <span className={cx("tile size-10 shrink-0 text-lg", c.kind === "canal" && "font-bold text-primary", /^[A-Z?]{1,3}$/.test(c.icon) && "text-xs font-bold text-ok", c.kind === "projeto" ? "bg-tint-purple" : c.kind === "direto" ? "bg-tint-green" : "bg-tint-blue")}>
+          <span
+            style={c.color ? { background: colorBg(c.color) } : undefined}
+            className={cx(
+              "tile size-10 shrink-0 text-lg",
+              c.color ? "font-bold text-white" : [
+                c.kind === "canal" && "font-bold text-primary",
+                /^[A-Z?]{1,3}$/.test(c.icon) && "text-xs font-bold text-ok",
+                c.kind === "projeto" ? "bg-tint-purple" : c.kind === "direto" ? "bg-tint-green" : c.kind === "grupo" ? "bg-tint-orange" : "bg-tint-blue",
+              ].filter(Boolean).join(" "),
+            )}
+          >
             <Icon3D e={c.icon} />
           </span>
           <span className="min-w-0 flex-1">
